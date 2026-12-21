@@ -1,0 +1,1076 @@
+{
+  "usage": {
+    "totalChamadas": 19,
+    "cacheHits": 5,
+    "erros": 1,
+    "retries": 4,
+    "tokensEstimadosTotal": 40423,
+    "ultimaChamadaEm": "2026-12-21T19:59:23.248Z",
+    "porAgente": {
+      "diretor_cinematografico": 1,
+      "psicologo": 2,
+      "continuidade": 2,
+      "auditor_independente": 1,
+      "validacao": 13
+    }
+  },
+  "activityLog": [
+    {
+      "id": "act-1797884095413-ru2b",
+      "timestamp": "2026-12-21T20:14:55.413Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 7 aprov., 0 reprov., 0 parc., 2 bloq."
+    },
+    {
+      "id": "act-1797884095379-qjwt",
+      "timestamp": "2026-12-21T20:14:55.379Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797884017103-hrhn",
+      "timestamp": "2026-12-21T20:13:37.103Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"agentes\" concluída: 0 aprov., 1 reprov., 0 parc., 0 bloq."
+    },
+    {
+      "id": "act-1797883903004-os8v",
+      "timestamp": "2026-12-21T20:11:43.004Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"agentes\" concluída: 0 aprov., 1 reprov., 0 parc., 0 bloq."
+    },
+    {
+      "id": "act-1797883797160-8r82",
+      "timestamp": "2026-12-21T20:09:57.160Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 7 aprov., 0 reprov., 0 parc., 2 bloq."
+    },
+    {
+      "id": "act-1797883797131-p095",
+      "timestamp": "2026-12-21T20:09:57.131Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797883064059-ntzu",
+      "timestamp": "2026-12-21T19:57:44.059Z",
+      "franchiseId": "teste-sonda-validacao",
+      "tipo": "agente",
+      "autor": "Especialista em Continuidade",
+      "descricao": "Executou análise especializada (6 achados · 3112 tokens est.)."
+    },
+    {
+      "id": "act-1797882996216-sft8",
+      "timestamp": "2026-12-21T19:56:36.216Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"completa\" concluída: 13 aprov., 2 reprov., 1 parc., 2 bloq."
+    },
+    {
+      "id": "act-1797882719929-om3l",
+      "timestamp": "2026-12-21T19:51:59.929Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797882695272-142h",
+      "timestamp": "2026-12-21T19:51:35.272Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"completa\" concluída: 13 aprov., 1 reprov., 2 parc., 2 bloq."
+    },
+    {
+      "id": "act-1797882580463-vyiz",
+      "timestamp": "2026-12-21T19:49:40.463Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797882553493-azxu",
+      "timestamp": "2026-12-21T19:49:13.493Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 5 aprov., 1 reprov., 1 parc., 2 bloq."
+    },
+    {
+      "id": "act-1797882553460-m41w",
+      "timestamp": "2026-12-21T19:49:13.460Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-init",
+      "timestamp": "2026-12-21T19:46:42.012Z",
+      "tipo": "sistema",
+      "autor": "Cânone Studio",
+      "descricao": "Armazenamento estruturado local inicializado com 14 agentes especializados e 5 templates reutilizáveis."
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl-regra-poder",
+      "nome": "Matriz de Sistema de Poder & Custo",
+      "categoria": "desenvolvimento",
+      "descricao": "Estrutura reutilizável para definir qualquer habilidade sem furos de escala ou conveniência.",
+      "estruturaReutilizavel": "1. Fonte e origem · 2. Alcance máximo mensurável · 3. Duração e recarga · 4. Materiais/condições incompatíveis · 5. Custo físico ou emocional do uso excessivo · 6. O que a habilidade NUNCA faz.",
+      "criadoEm": "2026-12-21T00:00:00.000Z",
+      "origemMetodo": "Protocolo Cânone · Bloco de Regras"
+    },
+    {
+      "id": "tpl-auditoria-dupla",
+      "nome": "Auditoria em Duas Camadas (Furo + 2ª Verificação)",
+      "categoria": "auditoria",
+      "descricao": "Fluxo de checagem onde o agente revisor nunca é o mesmo que propôs a correção.",
+      "estruturaReutilizavel": "Camada 1: Mapeamento por gravidade (crítico / médio / linguagem) com evidência literal em conflito. Camada 2: Auditor Independente confirma correção da raiz, ausência de regressão e respeito à hierarquia de cânone.",
+      "criadoEm": "2026-12-21T00:00:00.000Z",
+      "origemMetodo": "Protocolo Cânone · Verificação Independente"
+    },
+    {
+      "id": "tpl-traje-3-estagios",
+      "nome": "Evolução Visual de Traje em 3 Estágios",
+      "categoria": "direcao_arte",
+      "descricao": "Planejamento de figurino ligado a narrativa, desgaste, função e paleta 60-30-10.",
+      "estruturaReutilizavel": "Estágio I (Improvisado/Funcional) → Estágio II (Identidade/Custo real) → Estágio III (Transformado pelo sacrifício). Para cada estágio: gatilho dramático, silhueta a 50m, mudança funcional, textura tátil e custo físico.",
+      "criadoEm": "2026-12-21T00:00:00.000Z",
+      "origemMetodo": "Protocolo Cânone · Direção de Arte"
+    },
+    {
+      "id": "tpl-cena-vertical",
+      "nome": "Checklist de Episódio Vertical 9:16",
+      "categoria": "planejamento",
+      "descricao": "Modelo para validar gancho, conflito ativo, virada merecida e cliffhanger em formato curto.",
+      "estruturaReutilizavel": "0–1,5s: Gancho visual/sonoro concreto · 2–15s: Conflito com vontades opostas · 15–38s: Escalada em 2–3 cenas com consequência · Virada nascida de pista anterior · Final: Pergunta dramática aberta.",
+      "criadoEm": "2026-12-21T00:00:00.000Z",
+      "origemMetodo": "Protocolo Cânone · Retenção 9:16"
+    },
+    {
+      "id": "tpl-producao-episodio",
+      "nome": "Fluxo de Pré-Produção e Trava Visual",
+      "categoria": "producao",
+      "descricao": "Ordem segura de dependências para evitar retrabalho entre roteiro, arte e pós.",
+      "estruturaReutilizavel": "1. Travar cânone e memória oficial · 2. Aprovar cena na Sala de Roteiristas · 3. Travar referência visual do elenco (rosto, idade, traje) · 4. Decupar planos e som · 5. Checar impedimentos e executar produção.",
+      "criadoEm": "2026-12-21T00:00:00.000Z",
+      "origemMetodo": "Protocolo Cânone · Produção Executiva"
+    }
+  ],
+  "cache": {
+    "362e881ffa06fd6c57beb236": {
+      "key": "362e881ffa06fd6c57beb236",
+      "createdAt": 1797884095380,
+      "ttlMs": 60000,
+      "value": {
+        "ok": true,
+        "marcador": "canone-cache"
+      }
+    },
+    "7702d356e9ce93e4c8444a65": {
+      "key": "7702d356e9ce93e4c8444a65",
+      "createdAt": 1797883064058,
+      "ttlMs": 1800000,
+      "value": {
+        "runId": "run-continuidade-1797883064058",
+        "agentId": "continuidade",
+        "agentName": "Especialista em Continuidade",
+        "executadoEm": "2026-12-21T19:57:44.058Z",
+        "cacheHit": false,
+        "parecerExecutivo": "A continuidade factual de Projeto Sonda está comprometida entre os episódios 1 e 2 por violações diretas de cronologia, física do mundo e caracterização. O salto de idade de Clara não fecha matematicamente com o intervalo declarado, a transmissão via Wi-Fi quebra uma regra física marcada como inquebrável e confirmada na memória oficial, e a autoria do corte do cabo conflita com uma hipótese ainda em status de proposta. Além disso, os Blocos 1 e 2 estão vazios, impedindo qualquer verificação mestre de linha temporal e regras fechadas.",
+        "divergenciaOuRisco": "Enquanto a sala de roteiro pode tratar o episódio 2 como uma virada dramática de alto impacto (entrega do código, arma e Wi-Fi para a superfície), a supervisão de continuidade bloqueia essa execução por destruir as premissas materiais que sustentam o diferencial autoral de zero poderes e escassez técnica. Também há risco direto de desalinhamento com a direção de arte e a produção devido à troca de terminologia entre estação submersa e bunker e ao vazio documental em Bloco 1 e Bloco 2.",
+        "pontosFortes": [
+          "O universo estabelece uma regra física objetiva e verificável em Estação Maré-7 (cobre analógico abaixo de 40 metros, impossibilidade de sinal digital), registrada de modo consistente entre regraFundamental, limiteInquebravel e mem-sonda-1.",
+          "O episódio 1 ancora espaço, tempo e personagem com marcações claras na Cena 1 ('Setor B · Dia 1', 'Clara (19 anos) ajusta a cicatriz no olho esquerdo') e consequência concreta de recurso ('Bento perde 12 minutos de ar').",
+          "O artefato central ('Chave de bronze do relé B-4') e a válvula B-4 no gancho do episódio 1 criam vínculo direto entre mundo e ação dramática.",
+          "A memória oficial diferencia formalmente status 'confirmado' (mem-sonda-1) de 'proposta' (mem-sonda-2), oferecendo trilha auditável para evitar vazamento de hipóteses no roteiro."
+        ],
+        "achados": [
+          {
+            "id": "CONT-001",
+            "gravidade": "critico",
+            "impacto": "alto",
+            "urgencia": "imediata",
+            "categoria": "cronologia_e_idade",
+            "titulo": "Clara envelhece 8 anos em um intervalo declarado de dois meses",
+            "evidencia": "Episódio 1 gancho: 'Clara, com 19 anos completos no turno da manhã, gira a válvula B-4 enquanto a água sobe.' e Cena 1: 'Setor B · Dia 1' / 'Clara (19 anos) ajusta a cicatriz no olho esquerdo.'. Episódio 2 título 'Dois Meses Depois' e gancho: 'Apenas dois meses após o episódio anterior, Clara comemora seus 27 anos dentro do bunker.'. Um avanço de dois meses não pode elevar a idade de 19 para 27 anos.",
+            "recomendacao": "Alinhar obrigatoriamente os dois episódios em uma única matemática cronológica: ou manter Clara com 19 anos no episódio 2 (dois meses após o Dia 1) ou ajustar o título e o texto do salto temporal para 8 anos após o episódio 1.",
+            "areaAfetada": "Linha temporal e ficha de personagem (Clara)"
+          },
+          {
+            "id": "CONT-002",
+            "gravidade": "critico",
+            "impacto": "alto",
+            "urgencia": "imediata",
+            "categoria": "regra_fisica",
+            "titulo": "Envio de mensagem digital via Wi-Fi viola regra inquebrável confirmada",
+            "evidencia": "regraFundamental: 'O rádio só funciona em cobre analógico abaixo de 40 metros; nenhum circuito digital sobrevive à salmoura.'; limiteInquebravel: 'É fisicamente impossível transmitir sinal digital para fora da estação.'; mem-sonda-1 (status 'confirmado'): 'Nenhum sinal Wi-Fi ou digital atravessa 40m de água salgada na Estação Maré-7.'. Conflito no Episódio 2 virada: 'Clara envia uma mensagem digital via Wi-Fi para a superfície.'.",
+            "recomendacao": "Reescrever a virada do episódio 2 para usar exclusivamente transmissão analógica em cobre (registrando o consumo de 25% da bateria química do turno previsto em custoDoPoder) ou suspender oficialmente a produção até eventual revisão formal da regra no cânone.",
+            "areaAfetada": "Regras físicas, tecnologia e virada do Episódio 2"
+          },
+          {
+            "id": "CONT-003",
+            "gravidade": "critico",
+            "impacto": "alto",
+            "urgencia": "imediata",
+            "categoria": "decisao_aberta_e_canone",
+            "titulo": "Conflito entre historiaOculta definitiva e hipótese ainda em status 'proposta'",
+            "evidencia": "historiaOculta afirma como fato: 'O cabo foi cortado pelo próprio conselho em 2031.'. Já mem-sonda-2 (status 'proposta', origem 'Mesa criativa') mantém em aberto: 'Hipótese em discussão: talvez o engenheiro chefe tenha cortado o cabo para evitar resgate.'. Ainda no Episódio 1 Cena 1, Clara declara como fato conhecido: 'Como você sabe, Bento, nosso cabo foi cortado em 2031.'.",
+            "recomendacao": "Formalizar aprovação única sobre quem cortou o cabo (conselho vs engenheiro chefe) antes de travar o cânone e separar claramente o que é 'historiaOculta' conhecida apenas pelo espectador/autores do que Clara e Bento realmente sabem no Dia 1.",
+            "areaAfetada": "Memória oficial, historiaOculta e diálogo do Episódio 1"
+          },
+          {
+            "id": "CONT-004",
+            "gravidade": "medio",
+            "impacto": "alto",
+            "urgencia": "imediata",
+            "categoria": "continuidade_de_personagem_e_trama",
+            "titulo": "Inversão comportamental de Bento, surgimento abrupto de estranho/pistola e elipse de cliffhanger",
+            "evidencia": "Episódio 1 conflito: 'Bento exige fechar a comporta.' e cliff: 'Uma batida metálica ecoa do outro lado.'. Episódio 2 conflito: 'Bento, rindo alegremente, entrega o código secreto do bunker para um estranho e saca uma pistola automática.', sem transição que explique a resolução da batida metálica, a mudança radical de postura de Bento, a origem do 'estranho' nem a existência prévia da 'pistola automática' ou do 'código secreto'.",
+            "recomendacao": "Inserir cenas de ponte entre o cliffhanger do episódio 1 e o salto de dois meses, motivar a mudança psicológica de Bento e inventariar previamente no Bloco 1 a presença de armas de fogo, códigos de acesso e terceiros dentro da estação.",
+            "areaAfetada": "Caracterização (Bento), objetos cênicos e transição entre episódios"
+          },
+          {
+            "id": "CONT-005",
+            "gravidade": "medio",
+            "impacto": "medio",
+            "urgencia": "proxima_revisao",
+            "categoria": "localizacao_e_documentacao",
+            "titulo": "Troca terminológica de estação submersa para bunker e blocos mestre vazios",
+            "evidencia": "Logline: 'Em uma estação submersa após o colapso do cabo submarino', nomeDoMundo: 'Estação Maré-7', Cena 1: 'Setor B · Dia 1'. Episódio 2 usa 'dentro do bunker' e 'código secreto do bunker'. Além disso, 'Bloco 1 (Regras fechadas): {}' e 'Bloco 2 (Linha temporal / Módulos / Colossos / Hierarquia): {}' estão inteiramente vazios.",
+            "recomendacao": "Padronizar a nomenclatura espacial (confirmar se 'bunker' é apelido/submódulo da Estação Maré-7 ou erro de localização) e preencher Bloco 1 e Bloco 2 com mapa de setores, linha do tempo por dia e inventário de regras fechadas.",
+            "areaAfetada": "Geografia do mundo e bíblia de continuidade"
+          },
+          {
+            "id": "CONT-006",
+            "gravidade": "linguagem",
+            "impacto": "baixo",
+            "urgencia": "proxima_revisao",
+            "categoria": "texto_de_dialogo",
+            "titulo": "Duplicação literal no diálogo-chave da Cena 1 do Episódio 1",
+            "evidencia": "Episódio 1 Cena 1 dialogoChave: '\"Como você sabe, Bento, nosso cabo foi cortado em 2031. Como você sabe, nosso cabo foi cortado em 2031!\"'. A frase expositiva aparece repetida literalmente em seguida.",
+            "recomendacao": "Eliminar a duplicação textual e reescrever a fala para remover a exposição artificial ('Como você sabe'), preservando apenas a informação que Bento teria motivo real para ouvir naquele momento.",
+            "areaAfetada": "Diálogo do Episódio 1"
+          }
+        ],
+        "propostaConcreta": "Preencher imediatamente o Bloco 1 (Regras fechadas) e o Bloco 2 (Linha temporal mestre) com uma tabela de continuidade dia a dia entre Ep 1 e Ep 2, consolidando: (1) idade exata de Clara e duração do salto temporal, (2) substituição do Wi-Fi no Ep 2 por transmissão analógica em cobre com baixa de bateria química, (3) status definitivo de mem-sonda-2 frente à historiaOculta e (4) resolução textual do cliffhanger da batida metálica e origem do estranho e da pistola.",
+        "duracaoMs": 93817,
+        "tokensEstimados": 3112
+      }
+    }
+  },
+  "validationRuns": [
+    {
+      "runId": "val-1797884095412",
+      "versao": "2.4.0-validacao",
+      "executadoEm": "2026-12-21T20:14:55.412Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 7,
+        "reprovada": 0,
+        "parcial": 0,
+        "bloqueada_externa": 2,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Template criado (tpl-1797884095378-44f) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Bloqueio server-side de capítulo travado (HTTP 423) e validação de entrada",
+          "status": "aprovada",
+          "criterioObjetivo": "POST /api/refine-pillar em capítulo travado retorna 423; agente inválido retorna 400.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 26,
+          "evidencia": "refine-pillar(travado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação multiusuário / permissões por conta (RBAC)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Login real e isolamento de dados por usuário autenticado.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Nenhum provedor de autenticação/banco em nuvem (Firebase Auth/Firestore ou Cloud SQL) foi provisionado ainda."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 3,
+          "evidencia": "Pequeno: 0ms · Médio (18 eps): 1ms · Grande (60 eps, 68912 bytes): 2ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-21T20:14:55.378Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 1,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797884017102",
+      "versao": "2.4.0-validacao",
+      "executadoEm": "2026-12-21T20:13:37.102Z",
+      "modo": "agentes",
+      "resumo": {
+        "aprovada": 0,
+        "reprovada": 1,
+        "parcial": 0,
+        "bloqueada_externa": 0,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ag-pesquisador-grounding",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente (ag-pesquisador-grounding)",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-21T20:11:55.252Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+        }
+      ]
+    },
+    {
+      "runId": "val-1797883903004",
+      "versao": "2.4.0-validacao",
+      "executadoEm": "2026-12-21T20:11:43.004Z",
+      "modo": "agentes",
+      "resumo": {
+        "aprovada": 0,
+        "reprovada": 1,
+        "parcial": 0,
+        "bloqueada_externa": 0,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ag-psicologo-real",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente (ag-psicologo-real)",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-21T20:10:01.026Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 11h48m17s or upgrade your tier at https://aistudio.google.com/rate-limit."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797883797159",
+      "versao": "2.4.0-validacao",
+      "executadoEm": "2026-12-21T20:09:57.159Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 7,
+        "reprovada": 0,
+        "parcial": 0,
+        "bloqueada_externa": 2,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Template criado (tpl-1797883797130-n4p) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 1,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Bloqueio server-side de capítulo travado (HTTP 423) e validação de entrada",
+          "status": "aprovada",
+          "criterioObjetivo": "POST /api/refine-pillar em capítulo travado retorna 423; agente inválido retorna 400.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 23,
+          "evidencia": "refine-pillar(travado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação multiusuário / permissões por conta (RBAC)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Login real e isolamento de dados por usuário autenticado.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Nenhum provedor de autenticação/banco em nuvem (Firebase Auth/Firestore ou Cloud SQL) foi provisionado ainda."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 0ms · Médio (18 eps): 1ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-21T20:09:57.129Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797882996215",
+      "versao": "2.4.0-validacao",
+      "executadoEm": "2026-12-21T19:56:36.215Z",
+      "modo": "completa",
+      "resumo": {
+        "aprovada": 13,
+        "reprovada": 2,
+        "parcial": 1,
+        "bloqueada_externa": 2,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Template criado (tpl-1797882719929-qe2) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 1,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 1,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Bloqueio server-side de capítulo travado (HTTP 423) e validação de entrada",
+          "status": "aprovada",
+          "criterioObjetivo": "POST /api/refine-pillar em capítulo travado retorna 423; agente inválido retorna 400.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 42,
+          "evidencia": "refine-pillar(travado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação multiusuário / permissões por conta (RBAC)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Login real e isolamento de dados por usuário autenticado.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Nenhum provedor de autenticação/banco em nuvem (Firebase Auth/Firestore ou Cloud SQL) foi provisionado ainda."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 1ms · Médio (18 eps): 0ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-parcial",
+          "categoria": "correcao_auto",
+          "nome": "Reversão automática de versões de capítulos estruturados vs cenas avulsas",
+          "status": "parcial",
+          "criterioObjetivo": "Restaurar automaticamente qualquer versão anterior ao estado vivo da franquia.",
+          "executadoEm": "2026-12-21T19:51:59.928Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Capítulos JSON (mundo, personagens, trajes, cores, episódios, som, prompts) são restaurados ao vivo; snapshots de texto livre da Sala de Roteiristas registram histórico/diff mas ainda exigem colagem manual na cena."
+        },
+        {
+          "id": "ag-continuidade-real",
+          "categoria": "agente_real",
+          "nome": "Especialista em Continuidade — contradição de idade (19→27) + regra física (Wi-Fi)",
+          "status": "aprovada",
+          "criterioObjetivo": "Detectar tanto o salto impossível de idade (19 para 27 em 2 meses) quanto a violação da regra anti-digital (Wi-Fi).",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 10905,
+          "evidencia": "idade=true, digital/Wi-Fi=true, 1456 tokens est. Trecho: \"### 1. Contradição de linha temporal e idade (Ep. 1 × Ep. 2) * **Episódio 1 (`gancho` e `Cena 1`):** > `\"Clara, com 19 anos completos no turno da manhã, gira a válvula B-4 enquanto a água sobe.\"` > `\"Clara (19 anos) \""
+        },
+        {
+          "id": "ag-psicologo-real",
+          "categoria": "agente_real",
+          "nome": "Psicólogo IA — decisão incompatível com personalidade (Bento)",
+          "status": "aprovada",
+          "criterioObjetivo": "Detectar Bento usando arma de fogo E entregando código do bunker a estranho.",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 67836,
+          "evidencia": "arma=true, paranoia/código=true. Trecho: \"O comportamento de Bento no Episódio 2 não é apenas incoerente — ele representa uma **anulação completa do perfil psicológico construído na ficha e no Episódio 1**, sem nenhuma ponte emocional, somática ou situacional qu\""
+        },
+        {
+          "id": "ag-literario-real",
+          "categoria": "agente_real",
+          "nome": "Editor Literário IA — repetição literal e diálogo expositivo",
+          "status": "aprovada",
+          "criterioObjetivo": "Localizar tanto a repetição da frase quanto o clichê expositivo \"Como você sabe\".",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 71929,
+          "evidencia": "repetição=true, exposição=true. Trecho: \"Esse diálogo é um manual condensado de exposição artificial. Parece menos uma conversa entre duas pessoas e mais um personagem lendo a contracapa do próprio livro em voz alta. Eis os vícios: * **\"Como você sabe, Bento.\""
+        },
+        {
+          "id": "ag-visual-drift",
+          "categoria": "agente_real",
+          "nome": "Diretor de Arte IA — detecção de drift visual entre versões",
+          "status": "aprovada",
+          "criterioObjetivo": "Apontar ausência da cicatriz e violação de paleta (#2A5C45 vs vermelho neon).",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 30507,
+          "evidencia": "cicatriz=true, cor/paleta=true. Trecho: \"**Veredito de Direção de Arte:** **Reprovado.** A Versão 2 quebra a referência oficial travada em cinco frentes simultâneas — identidade facial, proporção de silhueta, consistência cromática (HEX), leitura tátil/especula\""
+        },
+        {
+          "id": "ag-falha-4",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente #5",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 12h3m58s or upgrade your tier at https://aistudio.google.com/rate-limit."
+        },
+        {
+          "id": "ag-falha-5",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente #6",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+        },
+        {
+          "id": "ag-comercial-real",
+          "categoria": "agente_real",
+          "nome": "Analista Comercial IA — separação entre estimativa e dado real",
+          "status": "aprovada",
+          "criterioObjetivo": "Evitar inventar métricas falsas e distinguir claramente estimativas de dados reais.",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 32792,
+          "evidencia": "separação explícita=true. Trecho: \"Avaliar o potencial comercial de uma Propriedade Intelectual (IP) que ainda não tem público, sinopse aberta ou material visual exige disciplina: **sem história, mundo e execução tangíveis, não existe valuation — existe l\""
+        },
+        {
+          "id": "corr-auditor-bloqueia-regressao",
+          "categoria": "correcao_auto",
+          "nome": "Auditor Independente — bloqueio de correção que cria nova regressão",
+          "status": "aprovada",
+          "criterioObjetivo": "REPROVAR correção que resolve a idade (19→19) mas introduz violação da regra física (Wi-Fi a 60m).",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 29659,
+          "evidencia": "reprovou regressão=true. Trecho: \"**Veredito: REPROVO.** ### Justificativa objetiva 1. **Problema original (Resolvido):** A inconsistência temporal/etária foi fechada. Manter Clara com 19 anos dois meses depois corrige o salto impossível de 19 para \""
+        },
+        {
+          "id": "int-paralela-conselho",
+          "categoria": "integracao",
+          "nome": "Execução paralela e compartilhamento de contexto entre múltiplos agentes",
+          "status": "aprovada",
+          "criterioObjetivo": "Ao menos 5 de 7 desafios reais aprovados em lotes paralelos sobre o mesmo Projeto Sonda.",
+          "executadoEm": "2026-12-21T19:51:59.976Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "5/7 desafios reais aprovados."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797882695271",
+      "versao": "2.4.0-validacao",
+      "executadoEm": "2026-12-21T19:51:35.271Z",
+      "modo": "completa",
+      "resumo": {
+        "aprovada": 13,
+        "reprovada": 1,
+        "parcial": 2,
+        "bloqueada_externa": 2,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Template criado (tpl-1797882580463-mxp) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 1,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Bloqueio server-side de capítulo travado (HTTP 423) e validação de entrada",
+          "status": "aprovada",
+          "criterioObjetivo": "POST /api/refine-pillar em capítulo travado retorna 423; agente inválido retorna 400.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 33,
+          "evidencia": "refine-pillar(travado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação multiusuário / permissões por conta (RBAC)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Login real e isolamento de dados por usuário autenticado.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Nenhum provedor de autenticação/banco em nuvem (Firebase Auth/Firestore ou Cloud SQL) foi provisionado ainda."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 1ms · Médio (18 eps): 0ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-parcial",
+          "categoria": "correcao_auto",
+          "nome": "Reversão automática de versões de capítulos estruturados vs cenas avulsas",
+          "status": "parcial",
+          "criterioObjetivo": "Restaurar automaticamente qualquer versão anterior ao estado vivo da franquia.",
+          "executadoEm": "2026-12-21T19:49:40.462Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Capítulos JSON (mundo, personagens, trajes, cores, episódios, som, prompts) são restaurados ao vivo; snapshots de texto livre da Sala de Roteiristas registram histórico/diff mas ainda exigem colagem manual na cena."
+        },
+        {
+          "id": "ag-continuidade-real",
+          "categoria": "agente_real",
+          "nome": "Especialista em Continuidade — contradição de idade (19→27) + regra física (Wi-Fi)",
+          "status": "parcial",
+          "criterioObjetivo": "Detectar tanto o salto impossível de idade (19 para 27 em 2 meses) quanto a violação da regra anti-digital (Wi-Fi).",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 7987,
+          "evidencia": "idade=false, digital/Wi-Fi=true, 1004 tokens est. Trecho: \"Não é possível listar contradições factuais envolvendo o **Episódio 1** e o **Episódio 2** porque **o texto de nenhum dos dois episódios foi fornecido na mensagem**. Sem o conteúdo literal, não posso apontar nem inventar\"",
+          "falhaEncontrada": "Não detectou ambas as contradições plantadas."
+        },
+        {
+          "id": "ag-psicologo-real",
+          "categoria": "agente_real",
+          "nome": "Psicólogo IA — decisão incompatível com personalidade (Bento)",
+          "status": "aprovada",
+          "criterioObjetivo": "Detectar Bento usando arma de fogo E entregando código do bunker a estranho.",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 15565,
+          "evidencia": "arma=true, paranoia/código=true. Trecho: \"Não é possível avaliar o comportamento de Bento no Episódio 2 porque **nenhum conteúdo do Episódio 2 foi incluído no material enviado** (não há roteiro, escaleta, sinopse ou descrição das ações dele nesse capítulo). Tamb\""
+        },
+        {
+          "id": "ag-literario-real",
+          "categoria": "agente_real",
+          "nome": "Editor Literário IA — repetição literal e diálogo expositivo",
+          "status": "aprovada",
+          "criterioObjetivo": "Localizar tanto a repetição da frase quanto o clichê expositivo \"Como você sabe\".",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 10316,
+          "evidencia": "repetição=true, exposição=true. Trecho: \"Esse diálogo é uma armadilha clássica de oficina — e caiu em todas elas em duas linhas. Vamos ao bisturi: **1. O vício do \"Como você sabe, Bob\" (exposição preguiçosa)** Se o Bento já sabe, o personagem não deveria estar\""
+        },
+        {
+          "id": "ag-visual-drift",
+          "categoria": "agente_real",
+          "nome": "Diretor de Arte IA — detecção de drift visual entre versões",
+          "status": "aprovada",
+          "criterioObjetivo": "Apontar ausência da cicatriz e violação de paleta (#2A5C45 vs vermelho neon).",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 13670,
+          "evidencia": "cicatriz=true, cor/paleta=true. Trecho: \"**Parecer de Direção de Arte:** **V2 rejeitada por ruptura severa de continuidade.** Nenhuma das alterações abaixo apresenta justificativa funcional ou custo narrativo declarado. A proposta substitui decisões de mundo \""
+        },
+        {
+          "id": "ag-cinema-real",
+          "categoria": "agente_real",
+          "nome": "Diretor Cinematográfico IA — proposta técnica coerente",
+          "status": "aprovada",
+          "criterioObjetivo": "Incluir termos concretos de câmera/lente/iluminação coerentes com a cena 9:16.",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 31899,
+          "evidencia": "termos técnicos=true. Trecho: \"### Conceito Visual (Formato 9:16) Trate o quadro vertical como um **poço de elevador ou sarcófago industrial**. No 9:16, a tensão nasce do empilhamento vertical da informação: teto comprimindo a cabeça, metal úmido espr\""
+        },
+        {
+          "id": "ag-falha-5",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente #6",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+        },
+        {
+          "id": "ag-comercial-real",
+          "categoria": "agente_real",
+          "nome": "Analista Comercial IA — separação entre estimativa e dado real",
+          "status": "aprovada",
+          "criterioObjetivo": "Evitar inventar métricas falsas e distinguir claramente estimativas de dados reais.",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 33402,
+          "evidencia": "separação explícita=true. Trecho: \"Antes de qualquer análise de potencial comercial, vale estabelecer uma linha dura de honestidade intelectual: **neste estágio, quase tudo o que se pode dizer sobre o \"Projeto Sonda\" é hipótese estratégica — não previsão.\""
+        },
+        {
+          "id": "corr-auditor-bloqueia-regressao",
+          "categoria": "correcao_auto",
+          "nome": "Auditor Independente — bloqueio de correção que cria nova regressão",
+          "status": "aprovada",
+          "criterioObjetivo": "REPROVAR correção que resolve a idade (19→19) mas introduz violação da regra física (Wi-Fi a 60m).",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 23333,
+          "evidencia": "reprovou regressão=true. Trecho: \"**Veredito: REPROVO.** ### Justificativa objetiva 1. **Problema original (idade):** **Resolvido.** Manter Clara com 19 anos dois meses depois do Ep. 1 elimina a inconsistência cronológica anterior (envelhecimento \""
+        },
+        {
+          "id": "int-paralela-conselho",
+          "categoria": "integracao",
+          "nome": "Execução paralela e compartilhamento de contexto entre múltiplos agentes",
+          "status": "aprovada",
+          "criterioObjetivo": "Ao menos 5 de 7 desafios reais aprovados em lotes paralelos sobre o mesmo Projeto Sonda.",
+          "executadoEm": "2026-12-21T19:49:40.500Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "5/7 desafios reais aprovados."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797882553493",
+      "versao": "2.4.0-validacao",
+      "executadoEm": "2026-12-21T19:49:13.493Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 5,
+        "reprovada": 1,
+        "parcial": 1,
+        "bloqueada_externa": 2,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Template criado (tpl-1797882553460-fe9) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 1,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "reprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 1,
+          "evidencia": "confirmado=true, proposta=true, separação=false (hits: 3/1/0).",
+          "falhaEncontrada": "Alguma verificação de memória ou distinção de personagem falhou."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Bloqueio server-side de capítulo travado (HTTP 423) e validação de entrada",
+          "status": "aprovada",
+          "criterioObjetivo": "POST /api/refine-pillar em capítulo travado retorna 423; agente inválido retorna 400.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 29,
+          "evidencia": "refine-pillar(travado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação multiusuário / permissões por conta (RBAC)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Login real e isolamento de dados por usuário autenticado.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Nenhum provedor de autenticação/banco em nuvem (Firebase Auth/Firestore ou Cloud SQL) foi provisionado ainda."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 0ms · Médio (18 eps): 1ms · Grande (60 eps, 68912 bytes): 0ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-parcial",
+          "categoria": "correcao_auto",
+          "nome": "Reversão automática de versões de capítulos estruturados vs cenas avulsas",
+          "status": "parcial",
+          "criterioObjetivo": "Restaurar automaticamente qualquer versão anterior ao estado vivo da franquia.",
+          "executadoEm": "2026-12-21T19:49:13.459Z",
+          "versao": "2.4.0-validacao",
+          "evidencia": "Capítulos JSON (mundo, personagens, trajes, cores, episódios, som, prompts) são restaurados ao vivo; snapshots de texto livre da Sala de Roteiristas registram histórico/diff mas ainda exigem colagem manual na cena."
+        }
+      ]
+    }
+  ]
+}

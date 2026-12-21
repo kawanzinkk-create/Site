@@ -1,0 +1,6 @@
+{
+  "name": "Cânone",
+  "description": "Estúdio de arquitetura narrativa e engenharia de prompts que transforma uma única ideia curta em uma bíblia completa de franquia para séries virais no TikTok, com personagens marcantes, trajes vendáveis e paleta cinematográfica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
