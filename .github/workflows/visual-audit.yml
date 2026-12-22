@@ -1,0 +1,98 @@
+name: Cânone — Auditoria Visual Automatizada
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_extra_views:
+        description: 'Incluir capturas extras (Estúdio e Projetos)'
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [main, master]
+    paths:
+      - 'src/components/**'
+      - 'src/App.tsx'
+      - 'src/index.css'
+      - 'index.html'
+      - 'audit/visual/**'
+      - '.github/workflows/visual-audit.yml'
+  pull_request:
+    paths:
+      - 'src/components/**'
+      - 'src/App.tsx'
+      - 'src/index.css'
+      - 'index.html'
+      - 'audit/visual/**'
+      - '.github/workflows/visual-audit.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-audit:
+    name: Playwright Visual Audit (360px–1440px)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      INCLUDE_EXTRA_VIEWS: ${{ inputs.include_extra_views == true && 'true' || 'false' }}
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependências do projeto
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Instalar Chromium e dependências do sistema (Playwright)
+        run: npx playwright install --with-deps chromium
+
+      - name: Preparar diretórios de saída
+        run: mkdir -p audit-results/logs audit-results/data audit-results/report audit-results/screenshots/real
+
+      - name: Gerar build de produção isolado (vite build)
+        run: npm run build 2>&1 | tee audit-results/logs/build.log
+
+      - name: Executar auditoria visual e funcional (6 dimensões)
+        id: run_audit
+        run: |
+          set -o pipefail
+          npx playwright test --config=audit/visual/playwright.config.ts 2>&1 | tee audit-results/logs/playwright.log
+
+      - name: Consolidar relatórios HTML/JSON e Contact Sheet PNG
+        if: always()
+        run: node audit/visual/build-artifacts.mjs 2>&1 | tee audit-results/logs/report-builder.log
+
+      - name: Empacotar artefato ZIP completo
+        if: always()
+        run: |
+          if ! command -v zip >/dev/null 2>&1; then
+            sudo apt-get update -y && sudo apt-get install -y zip
+          fi
+          rm -f canone-visual-audit.zip
+          (cd audit-results && zip -r ../canone-visual-audit.zip . -x "playwright-temp/*")
+          ls -lh canone-visual-audit.zip
+
+      - name: Publicar artefato ZIP para download
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canone-visual-audit-${{ github.run_number }}
+          path: canone-visual-audit.zip
+          retention-days: 30
+          if-no-files-found: warn

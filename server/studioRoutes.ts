@@ -23,6 +23,9 @@ import {
   runLiveAgentChallenges,
   runLocalValidationChecks,
 } from './validationSuite.ts';
+import { isDatabaseConfigured } from '../src/db/index.ts';
+import { listValidationRunsFromDb, saveValidationRunToDb } from '../src/db/projectsRepo.ts';
+import { ValidationRunRequestSchema } from './schemas/contracts.ts';
 
 interface Deps {
   ai: GoogleGenAI;
@@ -203,8 +206,10 @@ export function registerStudioRoutes(app: Express, deps: Deps): void {
           note: 'Geração de novas imagens em pixel (concept art / turnarounds / storyboards) requer chave paga (Gemini Image / Nano Banana). O laboratório visual já gera especificações, travas de referência e prompts travados.',
         },
         cloudDatabase: {
-          available: false,
-          note: 'Banco em nuvem multi-dispositivo e login (Firebase Firestore ou Cloud SQL) não estão provisionados. Os dados são salvos em arquivo local do servidor (data/canone-studio-store.json) + localStorage.',
+          available: isDatabaseConfigured(),
+          note: isDatabaseConfigured()
+            ? 'PostgreSQL (Cloud SQL + Drizzle ORM) e Firebase Authentication ativos. Projetos autenticados salvam no banco relacional com versionamento e travas autoritativas.'
+            : 'Banco em nuvem não configurado neste ambiente.',
         },
         googleSearchGrounding: {
           available: Boolean(process.env.GEMINI_API_KEY),
@@ -1238,20 +1243,29 @@ Explique sempre o CRITÉRIO e a EVIDÊNCIA concreta — NUNCA invente notas num�
     }
   });
 
-  // 15. Validation Protocol History
-  app.get('/api/studio/validation/history', (_req, res) => {
-    res.json({ runs: getValidationRuns() });
+  // 15. Validation Protocol History (combines PostgreSQL + local store)
+  app.get('/api/studio/validation/history', async (_req, res) => {
+    const localRuns = getValidationRuns();
+    const dbRuns = await listValidationRunsFromDb();
+    const mergedMap = new Map(localRuns.map((r) => [r.runId, r]));
+    dbRuns.forEach((r) => {
+      if (!mergedMap.has(r.runId)) mergedMap.set(r.runId, r);
+    });
+    const runs = Array.from(mergedMap.values())
+      .sort((a, b) => new Date(b.executadoEm).getTime() - new Date(a.executadoEm).getTime())
+      .slice(0, 20);
+    res.json({ runs });
   });
 
   // 16. Run reproducible validation suite (rapida | agentes | completa)
   app.post('/api/studio/validation/run', async (req, res) => {
     try {
-      const modoRaw = req.body?.modo;
-      const modo: 'rapida' | 'agentes' | 'completa' =
-        modoRaw === 'agentes' || modoRaw === 'completa' ? modoRaw : 'rapida';
-      const challengeIds = Array.isArray(req.body?.challengeIds)
-        ? req.body.challengeIds.filter((id: unknown): id is string => typeof id === 'string')
-        : undefined;
+      const parsedBody = ValidationRunRequestSchema.safeParse(req.body ?? {});
+      if (!parsedBody.success) {
+        res.status(400).json({ error: 'Parâmetros inválidos para execução da suíte.' });
+        return;
+      }
+      const { modo, challengeIds } = parsedBody.data;
       const port = Number(process.env.PORT) || 3000;
 
       const resultados = [];
@@ -1266,6 +1280,7 @@ Explique sempre o CRITÉRIO e a EVIDÊNCIA concreta — NUNCA invente notas num�
 
       const run = buildSuiteRun(modo, resultados);
       saveValidationRun(run);
+      await saveValidationRunToDb(run);
       res.json({ run });
     } catch (err) {
       const formatted = deps.formatApiError(err);
@@ -1282,6 +1297,7 @@ Explique sempre o CRITÉRIO e a EVIDÊNCIA concreta — NUNCA invente notas num�
       if (latest) {
         const updated = { ...latest, auditoriaFinal };
         saveValidationRun(updated);
+        await saveValidationRunToDb(updated);
         res.json({ run: updated, auditoriaFinal });
         return;
       }

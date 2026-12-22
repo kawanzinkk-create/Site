@@ -1,7 +1,7 @@
 {
   "usage": {
     "totalChamadas": 19,
-    "cacheHits": 5,
+    "cacheHits": 9,
     "erros": 1,
     "retries": 4,
     "tokensEstimadosTotal": 40423,
@@ -15,6 +15,62 @@
     }
   },
   "activityLog": [
+    {
+      "id": "act-1797886491372-jknk",
+      "timestamp": "2026-12-21T20:54:51.372Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 10 aprov., 0 reprov., 0 parc., 1 bloq."
+    },
+    {
+      "id": "act-1797886491063-xfn7",
+      "timestamp": "2026-12-21T20:54:51.063Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797886456726-2o22",
+      "timestamp": "2026-12-21T20:54:16.726Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 9 aprov., 1 reprov., 0 parc., 1 bloq."
+    },
+    {
+      "id": "act-1797886456428-f9kl",
+      "timestamp": "2026-12-21T20:54:16.428Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797885647743-60s1",
+      "timestamp": "2026-12-21T20:40:47.743Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 9 aprov., 0 reprov., 0 parc., 1 bloq."
+    },
+    {
+      "id": "act-1797885647415-mhb3",
+      "timestamp": "2026-12-21T20:40:47.415Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797885610755-a9wp",
+      "timestamp": "2026-12-21T20:40:10.755Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 8 aprov., 1 reprov., 0 parc., 1 bloq."
+    },
+    {
+      "id": "act-1797885610527-z9ib",
+      "timestamp": "2026-12-21T20:40:10.527Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
     {
       "id": "act-1797884095413-ru2b",
       "timestamp": "2026-12-21T20:14:55.413Z",
@@ -165,7 +221,7 @@
   "cache": {
     "362e881ffa06fd6c57beb236": {
       "key": "362e881ffa06fd6c57beb236",
-      "createdAt": 1797884095380,
+      "createdAt": 1797886491065,
       "ttlMs": 60000,
       "value": {
         "ok": true,
@@ -265,6 +321,526 @@
     }
   },
   "validationRuns": [
+    {
+      "runId": "val-1797886491371",
+      "versao": "3.0.0-rearquitetura",
+      "executadoEm": "2026-12-21T20:54:51.371Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 10,
+        "reprovada": 0,
+        "parcial": 0,
+        "bloqueada_externa": 1,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 4,
+          "evidencia": "Template criado (tpl-1797886491062-xld) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mesmo com cliente removendo studio.travas do JSON, servidor bloqueia com 423; entrada inválida retorna 400.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 234,
+          "evidencia": "refine-pillar(payload adulterado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects",
+          "status": "aprovada",
+          "criterioObjetivo": "Requisição sem Bearer token em /api/v1/projects retorna 401 e Cloud SQL PostgreSQL está ativo.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 3,
+          "evidencia": "GET /api/v1/projects sem token=HTTP 401; Cloud SQL PostgreSQL=true."
+        },
+        {
+          "id": "det-grafo-continuidade",
+          "categoria": "individual",
+          "nome": "Grafo de continuidade e motor determinístico de regras (sem IA)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mapear nós/arestas e detectar deterministicamente violação física (Wi-Fi) e salto de idade (19→27).",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "nós=9, arestas=7, digital=true, idade=true, achados=2."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 0ms · Médio (18 eps): 0ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        },
+        {
+          "id": "gov-ciclo-sete-estados",
+          "categoria": "seguranca",
+          "nome": "Governança Universal de 7 Estados (máquina, bloqueio de IA, migração conservadora e HTTP 423)",
+          "status": "aprovada",
+          "criterioObjetivo": "Bloquear atalho RASCUNHO→APROVADO, impedir aprovação autônoma de IA, evitar auto-aprovação na migração e responder HTTP 423 em capítulo EM_REVISAO.",
+          "executadoEm": "2026-12-21T20:54:51.061Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 60,
+          "evidencia": "atalhoBloqueado=true, iaBloqueada=AI_FORBIDDEN, autoAprovadosMigracao=0, refineEmRevisao=HTTP 423."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797886456725",
+      "versao": "3.0.0-rearquitetura",
+      "executadoEm": "2026-12-21T20:54:16.725Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 9,
+        "reprovada": 1,
+        "parcial": 0,
+        "bloqueada_externa": 1,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 4,
+          "evidencia": "Template criado (tpl-1797886456427-0yk) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mesmo com cliente removendo studio.travas do JSON, servidor bloqueia com 423; entrada inválida retorna 400.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 228,
+          "evidencia": "refine-pillar(payload adulterado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects",
+          "status": "aprovada",
+          "criterioObjetivo": "Requisição sem Bearer token em /api/v1/projects retorna 401 e Cloud SQL PostgreSQL está ativo.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 3,
+          "evidencia": "GET /api/v1/projects sem token=HTTP 401; Cloud SQL PostgreSQL=true."
+        },
+        {
+          "id": "det-grafo-continuidade",
+          "categoria": "individual",
+          "nome": "Grafo de continuidade e motor determinístico de regras (sem IA)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mapear nós/arestas e detectar deterministicamente violação física (Wi-Fi) e salto de idade (19→27).",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "nós=9, arestas=7, digital=true, idade=true, achados=2."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 1ms · Médio (18 eps): 0ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        },
+        {
+          "id": "gov-ciclo-sete-estados",
+          "categoria": "seguranca",
+          "nome": "Governança Universal de 7 Estados (máquina, bloqueio de IA, migração conservadora e HTTP 423)",
+          "status": "reprovada",
+          "criterioObjetivo": "Bloquear atalho RASCUNHO→APROVADO, impedir aprovação autônoma de IA, evitar auto-aprovação na migração e responder HTTP 423 em capítulo EM_REVISAO.",
+          "executadoEm": "2026-12-21T20:54:16.426Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 56,
+          "evidencia": "atalhoBloqueado=true, iaBloqueada=AI_FORBIDDEN, autoAprovadosMigracao=1, refineEmRevisao=HTTP 423.",
+          "falhaEncontrada": "Uma das garantias do ciclo universal de 7 estados falhou."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797885647742",
+      "versao": "3.0.0-rearquitetura",
+      "executadoEm": "2026-12-21T20:40:47.742Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 9,
+        "reprovada": 0,
+        "parcial": 0,
+        "bloqueada_externa": 1,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Template criado (tpl-1797885647414-027) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mesmo com cliente removendo studio.travas do JSON, servidor bloqueia com 423; entrada inválida retorna 400.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 318,
+          "evidencia": "refine-pillar(payload adulterado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects",
+          "status": "aprovada",
+          "criterioObjetivo": "Requisição sem Bearer token em /api/v1/projects retorna 401 e Cloud SQL PostgreSQL está ativo.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "GET /api/v1/projects sem token=HTTP 401; Cloud SQL PostgreSQL=true."
+        },
+        {
+          "id": "det-grafo-continuidade",
+          "categoria": "individual",
+          "nome": "Grafo de continuidade e motor determinístico de regras (sem IA)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mapear nós/arestas e detectar deterministicamente violação física (Wi-Fi) e salto de idade (19→27).",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "nós=9, arestas=7, digital=true, idade=true, achados=2."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 0ms · Médio (18 eps): 1ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-21T20:40:47.414Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 0,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797885610754",
+      "versao": "3.0.0-rearquitetura",
+      "executadoEm": "2026-12-21T20:40:10.754Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 8,
+        "reprovada": 1,
+        "parcial": 0,
+        "bloqueada_externa": 1,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 57,
+          "evidencia": "Template criado (tpl-1797885610471-ni0) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mesmo com cliente removendo studio.travas do JSON, servidor bloqueia com 423; entrada inválida retorna 400.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 217,
+          "evidencia": "refine-pillar(payload adulterado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects",
+          "status": "aprovada",
+          "criterioObjetivo": "Requisição sem Bearer token em /api/v1/projects retorna 401 e Cloud SQL PostgreSQL está ativo.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 3,
+          "evidencia": "GET /api/v1/projects sem token=HTTP 401; Cloud SQL PostgreSQL=true."
+        },
+        {
+          "id": "det-grafo-continuidade",
+          "categoria": "individual",
+          "nome": "Grafo de continuidade e motor determinístico de regras (sem IA)",
+          "status": "reprovada",
+          "criterioObjetivo": "Mapear nós/arestas e detectar deterministicamente violação física (Wi-Fi) e salto de idade (19→27).",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "nós=9, arestas=7, digital=true, idade=false, achados=1.",
+          "falhaEncontrada": "Motor determinístico não detectou todas as quebras estruturais."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Pequeno: 0ms · Médio (18 eps): 0ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-21T20:40:10.466Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        }
+      ]
+    },
     {
       "runId": "val-1797884095412",
       "versao": "2.4.0-validacao",

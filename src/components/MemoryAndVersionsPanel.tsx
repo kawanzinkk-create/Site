@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  GitBranch,
   History,
+  Loader2,
   Lock,
   Plus,
   RotateCcw,
@@ -21,10 +23,21 @@ import {
   ensureStudioState,
   revertVersionSnapshot,
 } from '../utils/studioVersioning';
+import {
+  analyzeImpactForTarget,
+  buildContinuityGraph,
+  runDeterministicContinuityChecks,
+} from '../utils/continuityGraph';
+import { GovernanceBadge } from './GovernanceBadge';
+import { GovernancePanel } from './GovernancePanel';
 
 interface MemoryAndVersionsPanelProps {
   bible: FranchiseBible;
-  onUpdateBible: (updated: FranchiseBible) => void;
+  onUpdateBible: (
+    updated: FranchiseBible,
+    opts?: { skipCloudSave?: boolean; serverVersion?: number }
+  ) => void;
+  onSyncLocks?: (projectId: string, lockedPillars: string[]) => Promise<{ ok: boolean; error?: string }>;
 }
 
 const STATUS_LABELS: Record<MemoryStatus, string> = {
@@ -53,13 +66,22 @@ const LOCKABLE_AREAS = [
   { id: 'prompts', label: '07. Prompts Mestres' },
 ];
 
-export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersionsPanelProps) {
+export function MemoryAndVersionsPanel({
+  bible,
+  onUpdateBible,
+  onSyncLocks,
+}: MemoryAndVersionsPanelProps) {
   const studio = ensureStudioState(bible);
-  const [subTab, setSubTab] = useState<'memoria' | 'versoes' | 'travas'>('memoria');
+  const [subTab, setSubTab] = useState<'governanca' | 'memoria' | 'versoes' | 'travas'>('governanca');
   const [statusFilter, setStatusFilter] = useState<'todos' | MemoryStatus>('todos');
   const [selectedVersion, setSelectedVersion] = useState<VersionSnapshot | null>(
     studio.versoes[0] || null
   );
+  const [lockNotice, setLockNotice] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [syncingLock, setSyncingLock] = useState<string | null>(null);
+  const [impactArea, setImpactArea] = useState<string>('mundo');
+  const [serverGraphLoading, setServerGraphLoading] = useState(false);
+  const [serverGraphInfo, setServerGraphInfo] = useState<string | null>(null);
 
   // Add memory form
   const [newTitle, setNewTitle] = useState('');
@@ -67,6 +89,13 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
   const [newStatus, setNewStatus] = useState<MemoryStatus>('proposta');
   const [newContent, setNewContent] = useState('');
   const [newImpact, setNewImpact] = useState('');
+
+  const localGraph = useMemo(() => buildContinuityGraph(bible), [bible]);
+  const deterministicFindings = useMemo(() => runDeterministicContinuityChecks(bible), [bible]);
+  const impactNodes = useMemo(
+    () => analyzeImpactForTarget(bible, impactArea),
+    [bible, impactArea]
+  );
 
   const updateStudio = (patch: Partial<typeof studio>) => {
     onUpdateBible({
@@ -103,11 +132,54 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
     });
   };
 
-  const handleToggleLock = (areaId: string) => {
+  const handleToggleLock = async (areaId: string) => {
     const exists = studio.travas.includes(areaId);
-    updateStudio({
-      travas: exists ? studio.travas.filter((t) => t !== areaId) : [...studio.travas, areaId],
-    });
+    const nextLocks = exists
+      ? studio.travas.filter((t) => t !== areaId)
+      : [...studio.travas, areaId];
+
+    setLockNotice(null);
+    updateStudio({ travas: nextLocks });
+
+    if (onSyncLocks) {
+      setSyncingLock(areaId);
+      const result = await onSyncLocks(bible.id, nextLocks);
+      setSyncingLock(null);
+      if (!result.ok) {
+        setLockNotice({
+          ok: false,
+          msg: result.error || 'Não foi possível confirmar a trava no servidor.',
+        });
+      } else {
+        setLockNotice({
+          ok: true,
+          msg: exists
+            ? `Capítulo "${areaId}" destravado e registrado.`
+            : `Capítulo "${areaId}" travado contra alterações automáticas por IA.`,
+        });
+      }
+    }
+  };
+
+  const handleServerContinuityRefresh = async () => {
+    setServerGraphLoading(true);
+    setServerGraphInfo(null);
+    try {
+      const res = await fetch('/api/v1/continuity/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bible, targetArea: impactArea }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'Erro ao analisar grafo no servidor.');
+      setServerGraphInfo(
+        `Análise no servidor concluída: ${data.graph.nodesCount} nós, ${data.graph.edgesCount} conexões e ${data.deterministicFindings.length} alerta(s) determinístico(s).`
+      );
+    } catch (err) {
+      setServerGraphInfo(err instanceof Error ? err.message : 'Falha na análise do grafo.');
+    } finally {
+      setServerGraphLoading(false);
+    }
   };
 
   const [versionNotice, setVersionNotice] = useState<string | null>(null);
@@ -161,20 +233,29 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
           <p className="text-xs font-medium text-[#D4A14B]">Memória Oficial & Proteção Criativa</p>
-          <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F1EA]">
             Nada no cânone muda em silêncio
           </h2>
           <p className="text-sm text-[#9C9A93]">
             Separe fatos confirmados de hipóteses, trave capítulos aprovados, compare diffs de
-            versões anteriores e acompanhe alertas de impacto em cascata.
+            versões anteriores e acompanhe o grafo determinístico de continuidade.
           </p>
         </div>
 
-        <div className="inline-flex rounded-md border border-white/15 bg-[#161619] p-1 self-start">
+        <div className="flex flex-wrap rounded-md border border-white/15 bg-[#161619] p-1 self-start gap-1">
+          <button
+            type="button"
+            onClick={() => setSubTab('governanca')}
+            className={`min-h-[40px] rounded px-3.5 py-2 text-xs font-medium cursor-pointer ${
+              subTab === 'governanca' ? 'bg-[#D4A14B] text-[#0E0E10]' : 'text-[#9C9A93] hover:text-[#F4F1EA]'
+            }`}
+          >
+            Governança 7 Estados ({studio.governanca?.records.length || 0})
+          </button>
           <button
             type="button"
             onClick={() => setSubTab('memoria')}
-            className={`rounded px-3.5 py-2 text-xs font-medium cursor-pointer ${
+            className={`min-h-[40px] rounded px-3.5 py-2 text-xs font-medium cursor-pointer ${
               subTab === 'memoria' ? 'bg-[#D4A14B] text-[#0E0E10]' : 'text-[#9C9A93] hover:text-[#F4F1EA]'
             }`}
           >
@@ -183,7 +264,7 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
           <button
             type="button"
             onClick={() => setSubTab('versoes')}
-            className={`rounded px-3.5 py-2 text-xs font-medium cursor-pointer ${
+            className={`min-h-[40px] rounded px-3.5 py-2 text-xs font-medium cursor-pointer ${
               subTab === 'versoes' ? 'bg-[#D4A14B] text-[#0E0E10]' : 'text-[#9C9A93] hover:text-[#F4F1EA]'
             }`}
           >
@@ -192,14 +273,19 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
           <button
             type="button"
             onClick={() => setSubTab('travas')}
-            className={`rounded px-3.5 py-2 text-xs font-medium cursor-pointer ${
+            className={`min-h-[40px] rounded px-3.5 py-2 text-xs font-medium cursor-pointer ${
               subTab === 'travas' ? 'bg-[#D4A14B] text-[#0E0E10]' : 'text-[#9C9A93] hover:text-[#F4F1EA]'
             }`}
           >
-            Travas & Impacto ({studio.travas.length})
+            Travas & Grafo ({studio.travas.length})
           </button>
         </div>
       </div>
+
+      {/* GOVERNANÇA UNIVERSAL DE 7 ESTADOS */}
+      {subTab === 'governanca' && (
+        <GovernancePanel bible={bible} onUpdateBible={onUpdateBible} />
+      )}
 
       {/* MEMÓRIA ESTRUTURADA */}
       {subTab === 'memoria' && (
@@ -210,7 +296,7 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`rounded px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`min-h-[38px] rounded px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   statusFilter === st
                     ? 'bg-[#D4A14B] text-[#0E0E10]'
                     : 'border border-white/15 text-[#9C9A93] hover:text-[#F4F1EA]'
@@ -222,20 +308,32 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
           </div>
 
           <div className="divide-y divide-white/10 rounded-lg border border-white/10 bg-[#161619]">
-            {filteredMemory.map((entry) => (
-              <div key={entry.id} className="p-5 space-y-2 text-xs">
+            {filteredMemory.map((entry) => {
+              const govRec = studio.governanca?.records.find(
+                (r) => r.targetId === `mem:${entry.id}`
+              );
+              return (
+              <div key={entry.id} className="p-4 sm:p-5 space-y-2 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`font-mono uppercase ${STATUS_COLORS[entry.status]}`}>
                       {STATUS_LABELS[entry.status]}
                     </span>
+                    {govRec && (
+                      <GovernanceBadge
+                        state={govRec.state}
+                        version={govRec.version}
+                        needsReview={govRec.needsReview}
+                        compact
+                      />
+                    )}
                     <span className="text-[#9C9A93]">· {entry.categoria.replace(/_/g, ' ')}</span>
                     <span className="text-[#9C9A93]">· {entry.origem}</span>
                   </div>
                   <select
                     value={entry.status}
                     onChange={(e) => handleChangeMemoryStatus(entry.id, e.target.value as MemoryStatus)}
-                    className="rounded border border-white/15 bg-[#0E0E10] px-2 py-1 text-[11px] text-[#F4F1EA]"
+                    className="min-h-[36px] rounded border border-white/15 bg-[#0E0E10] px-2 py-1 text-[11px] text-[#F4F1EA]"
                   >
                     {(Object.keys(STATUS_LABELS) as MemoryStatus[]).map((st) => (
                       <option key={st} value={st}>
@@ -252,12 +350,13 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                   </p>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
 
           <form
             onSubmit={handleAddMemory}
-            className="rounded-lg border border-white/10 bg-[#161619] p-6 space-y-4"
+            className="rounded-lg border border-white/10 bg-[#161619] p-4 sm:p-6 space-y-4"
           >
             <h3 className="text-sm font-semibold text-[#F4F1EA]">
               Registrar novo item na memória da franquia
@@ -268,12 +367,12 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Título (ex: Pista da estação sul)"
-                className="rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
+                className="min-h-[42px] rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
               />
               <select
                 value={newCat}
                 onChange={(e) => setNewCat(e.target.value as MemoryCategory)}
-                className="rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
+                className="min-h-[42px] rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
               >
                 <option value="personagem">Personagem</option>
                 <option value="relacao">Relação</option>
@@ -293,7 +392,7 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
               <select
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value as MemoryStatus)}
-                className="rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
+                className="min-h-[42px] rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
               >
                 <option value="confirmado">Confirmado</option>
                 <option value="hipotese">Hipótese</option>
@@ -313,12 +412,12 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
               value={newImpact}
               onChange={(e) => setNewImpact(e.target.value)}
               placeholder="Impacto caso este item seja alterado (opcional)"
-              className="w-full rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
+              className="min-h-[42px] w-full rounded border border-white/15 bg-[#0E0E10] px-3 py-2 text-xs text-[#F4F1EA]"
             />
             <button
               type="submit"
               disabled={!newTitle.trim() || !newContent.trim()}
-              className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] disabled:opacity-50 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Salvar na memória
@@ -336,14 +435,14 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
             </div>
           )}
           {pendingVersionsCount > 0 && (
-            <div className="flex items-center justify-between rounded-md border border-[#D4A14B]/40 bg-[#D4A14B]/10 px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#D4A14B]/40 bg-[#D4A14B]/10 px-4 py-3 text-xs">
               <span className="text-[#F4F1EA]">
                 {pendingVersionsCount} alteração(ões) aguardando aprovação.
               </span>
               <button
                 type="button"
                 onClick={handleApproveAllPending}
-                className="inline-flex items-center gap-1.5 rounded bg-[#D4A14B] px-3 py-1.5 font-semibold text-[#0E0E10] cursor-pointer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 rounded bg-[#D4A14B] px-3 py-1.5 font-semibold text-[#0E0E10] cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" />
                 Aprovar em lote
@@ -394,7 +493,7 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                 ))}
               </div>
 
-              <div className="lg:col-span-7 rounded-lg border border-white/10 bg-[#161619] p-5 space-y-4">
+              <div className="lg:col-span-7 rounded-lg border border-white/10 bg-[#161619] p-4 sm:p-5 space-y-4">
                 {selectedVersion ? (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
@@ -404,12 +503,12 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                         </p>
                         <p className="text-xs text-[#9C9A93]">{selectedVersion.resumoMudanca}</p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {selectedVersion.aprovacao !== 'aprovada' && (
                           <button
                             type="button"
                             onClick={() => handleVersionAction(selectedVersion.id, 'aprovada')}
-                            className="inline-flex items-center gap-1 rounded bg-[#D4A14B] px-3 py-1.5 text-xs font-semibold text-[#0E0E10] cursor-pointer"
+                            className="min-h-[40px] inline-flex items-center gap-1 rounded bg-[#D4A14B] px-3 py-1.5 text-xs font-semibold text-[#0E0E10] cursor-pointer"
                           >
                             <Check className="h-3.5 w-3.5" />
                             Aprovar
@@ -419,7 +518,7 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                           <button
                             type="button"
                             onClick={() => handleVersionAction(selectedVersion.id, 'revertida')}
-                            className="inline-flex items-center gap-1 rounded border border-white/20 px-3 py-1.5 text-xs text-[#D8D4CB] hover:border-[#E07A6B] hover:text-[#E07A6B] cursor-pointer"
+                            className="min-h-[40px] inline-flex items-center gap-1 rounded border border-white/20 px-3 py-1.5 text-xs text-[#D8D4CB] hover:border-[#E07A6B] hover:text-[#E07A6B] cursor-pointer"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
                             Restaurar versão anterior
@@ -458,7 +557,7 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
         </div>
       )}
 
-      {/* TRAVAS & ALERTAS DE IMPACTO */}
+      {/* TRAVAS, GRAFO DE CONTINUIDADE & ALERTAS DE IMPACTO */}
       {subTab === 'travas' && (
         <div className="space-y-8">
           <section className="space-y-4">
@@ -466,25 +565,40 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
               Travas de capítulos aprovados
             </h3>
             <p className="text-xs text-[#9C9A93]">
-              Capítulos travados bloqueiam refinamento automático por IA até você destravar
-              manualmente.
+              Capítulos travados bloqueiam refinamento e correção automática por IA no servidor até
+              você destravar manualmente.
             </p>
+            {lockNotice && (
+              <div
+                className={`rounded-md border px-4 py-2.5 text-xs ${
+                  lockNotice.ok
+                    ? 'border-[#7DB88E]/40 bg-[#142018] text-[#D8F0DF]'
+                    : 'border-[#E07A6B]/40 bg-[#261614] text-[#F4CFC9]'
+                }`}
+              >
+                {lockNotice.msg}
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {LOCKABLE_AREAS.map((area) => {
                 const locked = studio.travas.includes(area.id);
+                const busy = syncingLock === area.id;
                 return (
                   <button
                     key={area.id}
                     type="button"
-                    onClick={() => handleToggleLock(area.id)}
-                    className={`flex items-center justify-between rounded-lg border p-4 text-left text-xs transition-colors cursor-pointer ${
+                    disabled={busy}
+                    onClick={() => void handleToggleLock(area.id)}
+                    className={`min-h-[48px] flex items-center justify-between rounded-lg border p-4 text-left text-xs transition-colors cursor-pointer disabled:opacity-60 ${
                       locked
                         ? 'border-[#D4A14B] bg-[#1D1A12] text-[#F4F1EA]'
                         : 'border-white/10 bg-[#161619] text-[#D8D4CB] hover:border-white/25'
                     }`}
                   >
                     <span className="font-medium">{area.label}</span>
-                    {locked ? (
+                    {busy ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-[#D4A14B]" />
+                    ) : locked ? (
                       <Lock className="h-4 w-4 text-[#D4A14B]" />
                     ) : (
                       <Unlock className="h-4 w-4 text-[#9C9A93]" />
@@ -492,6 +606,98 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                   </button>
                 );
               })}
+            </div>
+          </section>
+
+          {/* DETERMINISTIC CONTINUITY GRAPH */}
+          <section className="rounded-lg border border-white/10 bg-[#161619] p-4 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs text-[#D4A14B]">
+                  <GitBranch className="h-4 w-4" />
+                  <span className="font-medium">Grafo Determinístico de Continuidade</span>
+                </div>
+                <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#F4F1EA]">
+                  {localGraph.nodes.length} entidades · {localGraph.edges.length} conexões mapeadas
+                </h3>
+                <p className="text-xs text-[#9C9A93]">
+                  Verificação estrutural sem custo de IA: regras físicas do mundo, saltos etários e
+                  consistência de paleta.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={serverGraphLoading}
+                onClick={handleServerContinuityRefresh}
+                className="min-h-[42px] inline-flex items-center justify-center gap-2 rounded-md border border-white/20 px-3.5 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+              >
+                {serverGraphLoading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                )}
+                Validar grafo no servidor
+              </button>
+            </div>
+
+            {serverGraphInfo && (
+              <p className="rounded border border-white/10 bg-[#0E0E10] px-3.5 py-2.5 text-xs text-[#D8D4CB]">
+                {serverGraphInfo}
+              </p>
+            )}
+
+            {deterministicFindings.length === 0 ? (
+              <div className="rounded border border-[#7DB88E]/30 bg-[#142018] px-4 py-3 text-xs text-[#D8F0DF] flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#7DB88E]" />
+                <span>
+                  Nenhuma violação estrutural determinística detectada neste projeto.
+                </span>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {deterministicFindings.map((f, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded border border-[#E07A6B]/40 bg-[#261614] p-3.5 text-xs space-y-1"
+                  >
+                    <p className="font-semibold text-[#F4CFC9] flex items-center gap-1.5">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#E07A6B]" />
+                      [{f.gravidade.toUpperCase()}] {f.descricao}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#D8D4CB]">{f.evidencia}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="space-y-3 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="impact-area-select" className="text-xs font-medium text-[#D8D4CB]">
+                  Simular impacto se você editar:
+                </label>
+                <select
+                  id="impact-area-select"
+                  value={impactArea}
+                  onChange={(e) => setImpactArea(e.target.value)}
+                  className="min-h-[38px] rounded border border-white/15 bg-[#0E0E10] px-3 py-1.5 text-xs text-[#F4F1EA]"
+                >
+                  <option value="mundo">01. Mundo & Regras</option>
+                  <option value="personagens">02. Personagens</option>
+                  <option value="trajes">03. Trajes & Merch</option>
+                  <option value="cores">04. Cores & Luz</option>
+                  <option value="episodios">05. Episódios</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {impactNodes.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded border border-white/10 bg-[#0E0E10] px-3 py-2 text-xs text-[#D8D4CB]"
+                  >
+                    {item}
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
 
@@ -529,7 +735,7 @@ export function MemoryAndVersionsPanel({ bible, onUpdateBible }: MemoryAndVersio
                       <button
                         type="button"
                         onClick={() => handleResolveRipple(al.id)}
-                        className="rounded border border-white/20 px-3 py-1.5 text-[#F4F1EA] hover:border-[#7DB88E] hover:text-[#7DB88E] cursor-pointer whitespace-nowrap"
+                        className="min-h-[40px] rounded border border-white/20 px-3 py-1.5 text-[#F4F1EA] hover:border-[#7DB88E] hover:text-[#7DB88E] cursor-pointer whitespace-nowrap"
                       >
                         Marcar revisado
                       </button>

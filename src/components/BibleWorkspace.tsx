@@ -27,10 +27,16 @@ import {
   detectLocalRippleAlerts,
   ensureStudioState,
 } from '../utils/studioVersioning';
+import { optionalAuthFetch } from '../lib/firebase';
+import { GovernanceBadge } from './GovernanceBadge';
 
 interface BibleWorkspaceProps {
   bible: FranchiseBible;
-  onUpdateBible: (updated: FranchiseBible) => void;
+  onUpdateBible: (
+    updated: FranchiseBible,
+    opts?: { skipCloudSave?: boolean; serverVersion?: number }
+  ) => void;
+  onSyncLocks?: (projectId: string, lockedPillars: string[]) => Promise<{ ok: boolean; error?: string }>;
   onOpenComposer: () => void;
   requestedTab?: PillarKey | null;
   onClearRequestedTab?: () => void;
@@ -68,6 +74,7 @@ const REFINE_PLACEHOLDERS: Record<string, string> = {
 export function BibleWorkspace({
   bible,
   onUpdateBible,
+  onSyncLocks,
   onOpenComposer,
   requestedTab,
   onClearRequestedTab,
@@ -84,7 +91,16 @@ export function BibleWorkspace({
   }, [requestedTab, onClearRequestedTab]);
 
   const studio = ensureStudioState(bible);
-  const isCurrentTabLocked = studio.travas.includes(activeTab);
+  const activeChapterGov = studio.governanca?.records.find(
+    (r) =>
+      r.targetId === `pilar:${activeTab}` ||
+      (activeTab === 'canon' && r.targetType === 'bloco_canon') ||
+      (activeTab === 'memoria' && r.targetType === 'trava_governanca')
+  );
+  const isCurrentTabLocked =
+    studio.travas.includes(activeTab) ||
+    activeChapterGov?.state === 'APROVADO' ||
+    activeChapterGov?.state === 'EM_REVISAO';
   const isRefineableTab = ![
     'visao',
     'cronica',
@@ -128,7 +144,11 @@ export function BibleWorkspace({
     e.preventDefault();
     if (!isRefineableTab || !refineInput.trim() || isRefining) return;
     if (isCurrentTabLocked) {
-      setRefineError('Este capítulo está travado em Memória & Versões. Destrave manualmente antes de editar por IA.');
+      setRefineError(
+        activeChapterGov?.state === 'APROVADO' || activeChapterGov?.state === 'EM_REVISAO'
+          ? `Este capítulo está no estado ${activeChapterGov.state} no ciclo de 7 estados. Abra nova versão em Rascunho ou conclua a revisão em Memória & Versões antes de editar por IA.`
+          : 'Este capítulo está travado em Memória & Versões. Destrave manualmente antes de editar por IA.'
+      );
       return;
     }
 
@@ -137,18 +157,23 @@ export function BibleWorkspace({
     setRefineSuccess(null);
 
     try {
-      const response = await fetch('/api/refine-pillar', {
+      const response = await optionalAuthFetch('/api/refine-pillar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           bible,
+          projectId: bible.id,
           pillar: activeTab,
           instruction: refineInput.trim(),
         }),
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível refinar este capítulo.');
+        const msg =
+          typeof data?.error === 'string'
+            ? data.error
+            : data?.error?.message || 'Não foi possível refinar este capítulo.';
+        throw new Error(msg);
       }
 
       const prevContent = JSON.stringify(bible[data.pillar as keyof FranchiseBible] ?? {}, null, 2);
@@ -191,19 +216,40 @@ export function BibleWorkspace({
   };
 
   const handleGenerateEpisodeScript = async (episodeNumber: number) => {
+    const epGov = studio.governanca?.records.find(
+      (r) => r.targetId === `ep:${episodeNumber}` || r.targetId === 'pilar:episodios'
+    );
+    if (
+      studio.travas.includes('episodios') ||
+      epGov?.state === 'APROVADO' ||
+      epGov?.state === 'EM_REVISAO'
+    ) {
+      setExpandedEpisode(episodeNumber);
+      setScriptError(
+        epGov
+          ? `Episódio ${episodeNumber} protegido no estado ${epGov.state}. Mova para Rascunho com justificativa em Memória & Versões antes de gerar novo roteiro.`
+          : 'O capítulo Episódios está travado em Memória & Versões. Destrave antes de gerar novo roteiro.'
+      );
+      return;
+    }
+
     setGeneratingEpisode(episodeNumber);
     setScriptError(null);
     setExpandedEpisode(episodeNumber);
 
     try {
-      const response = await fetch('/api/generate-episode-script', {
+      const response = await optionalAuthFetch('/api/generate-episode-script', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bible, episodeNumber }),
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível gerar o roteiro deste episódio.');
+        const msg =
+          typeof data?.error === 'string'
+            ? data.error
+            : data?.error?.message || 'Não foi possível gerar o roteiro deste episódio.';
+        throw new Error(msg);
       }
 
       const beats = data.beats as EpisodeScriptBeat[];
@@ -357,16 +403,34 @@ export function BibleWorkspace({
           })}
         </div>
 
-        {isRefineableTab && (
-          <button
-            type="button"
-            onClick={() => setRefineOpen((prev) => !prev)}
-            className="inline-flex items-center gap-2 self-start lg:self-auto rounded-md border border-white/15 px-3.5 py-2 text-xs font-medium text-[#F4F1EA] transition-colors hover:border-[#D4A14B] hover:text-[#D4A14B] cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            {isCurrentTabLocked ? 'Capítulo travado' : 'Ajustar só este capítulo'}
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-auto">
+          {activeChapterGov && (
+            <button
+              type="button"
+              onClick={() => handleTabChange('memoria')}
+              title="Abrir Governança de 7 Estados em Memória & Versões"
+              className="cursor-pointer"
+            >
+              <GovernanceBadge
+                state={activeChapterGov.state}
+                version={activeChapterGov.version}
+                approvedVersion={activeChapterGov.approvedVersion}
+                needsReview={activeChapterGov.needsReview}
+                compact
+              />
+            </button>
+          )}
+          {isRefineableTab && (
+            <button
+              type="button"
+              onClick={() => setRefineOpen((prev) => !prev)}
+              className="inline-flex items-center gap-2 rounded-md border border-white/15 px-3.5 py-2 text-xs font-medium text-[#F4F1EA] transition-colors hover:border-[#D4A14B] hover:text-[#D4A14B] cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              {isCurrentTabLocked ? 'Capítulo protegido' : 'Ajustar só este capítulo'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Surgical Refinement Feedback */}
@@ -582,7 +646,11 @@ export function BibleWorkspace({
 
       {/* TAB MEMÓRIA & VERSÕES */}
       {activeTab === 'memoria' && (
-        <MemoryAndVersionsPanel bible={bible} onUpdateBible={onUpdateBible} />
+        <MemoryAndVersionsPanel
+          bible={bible}
+          onUpdateBible={onUpdateBible}
+          onSyncLocks={onSyncLocks}
+        />
       )}
 
       {/* TAB PÚBLICO */}

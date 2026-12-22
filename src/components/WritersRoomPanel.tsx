@@ -6,6 +6,7 @@ import {
   ensureStudioState,
   revertVersionSnapshot,
 } from '../utils/studioVersioning';
+import { GovernanceBadge } from './GovernanceBadge';
 
 interface WritersRoomPanelProps {
   bible: FranchiseBible;
@@ -193,7 +194,25 @@ export function WritersRoomPanel({ bible, onUpdateBible }: WritersRoomPanelProps
   return (
     <div className="space-y-8">
       <div className="space-y-2 max-w-3xl">
-        <p className="text-xs font-medium text-[#D4A14B]">Sala de Roteiristas IA</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs font-medium text-[#D4A14B]">Sala de Roteiristas IA</p>
+          {activeSession && (
+            <GovernanceBadge
+              state={
+                studio.governanca?.records.find((r) => r.targetId === `room:${activeSession.id}`)
+                  ?.state ||
+                (activeSession.status === 'rejeitada'
+                  ? 'REJEITADO'
+                  : activeSession.status === 'revertida'
+                    ? 'SUBSTITUIDO'
+                    : activeSession.status === 'aprovada'
+                      ? 'EM_REVISAO'
+                      : 'PROPOSTA')
+              }
+              compact
+            />
+          )}
+        </div>
         <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
           Debate real entre 5 especialistas antes de aprovar qualquer cena
         </h2>

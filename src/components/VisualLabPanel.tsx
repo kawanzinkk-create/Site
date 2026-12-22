@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, Loader2, Lock, Unlock } from 'lucide-react';
 import type { FranchiseBible, VisualConsistencyReport, VisualReferenceLock } from '../types';
 import { ensureStudioState } from '../utils/studioVersioning';
+import { GovernanceBadge } from './GovernanceBadge';
 
 interface VisualLabPanelProps {
   bible: FranchiseBible;
@@ -108,7 +109,16 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
   return (
     <div className="space-y-10">
       <div className="space-y-2 max-w-3xl">
-        <p className="text-xs font-medium text-[#D4A14B]">Laboratório Visual Cinematográfico</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs font-medium text-[#D4A14B]">Laboratório Visual Cinematográfico</p>
+          <GovernanceBadge
+            state={
+              studio.governanca?.records.find((r) => r.department === 'direcao_arte')?.state ||
+              'RASCUNHO'
+            }
+            compact
+          />
+        </div>
         <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
           Travas oficiais de consistência visual & prompts travados
         </h2>
@@ -171,7 +181,9 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
           Fichas oficiais de consistência do elenco
         </h3>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {studio.referenciasVisuais.map((lock) => (
+          {studio.referenciasVisuais.map((lock) => {
+            const govVis = studio.governanca?.records.find((r) => r.targetId === `vis:${lock.id}`);
+            return (
             <article
               key={lock.id}
               className={`rounded-lg border p-5 space-y-3 text-xs ${
@@ -181,8 +193,9 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
               }`}
             >
               <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold text-[#F4F1EA]">{lock.personagem}</span>
+                  {govVis && <GovernanceBadge state={govVis.state} compact />}
                   <div className="flex items-center gap-1">
                     {lock.paletaHex.slice(0, 3).map((hex) => (
                       <span
@@ -253,7 +266,8 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
                 </label>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 

@@ -1,4 +1,5 @@
 import type { AgentId, AgentProfile, FranchiseBible } from '../src/types.ts';
+import { buildAgentGovernanceContext } from '../src/utils/governance.ts';
 
 export interface ServerAgentSpec extends AgentProfile {
   systemInstruction: string;
@@ -17,7 +18,8 @@ function baseHeader(bible: FranchiseBible): string {
   return `Franquia: "${bible.tituloDaFranquia}" — ${bible.subtitulo}
 Logline: ${bible.logline}
 Conflito filosófico: ${bible.conflitoFilosofico}
-Diferencial autoral: ${bible.diferencialAntiGenerico}`;
+Diferencial autoral: ${bible.diferencialAntiGenerico}
+${buildAgentGovernanceContext(bible)}`;
 }
 
 export const AGENTS_REGISTRY: ServerAgentSpec[] = [

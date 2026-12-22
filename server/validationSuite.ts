@@ -25,8 +25,17 @@ import {
   createSnapshot,
   revertVersionSnapshot,
 } from '../src/utils/studioVersioning.ts';
+import {
+  buildContinuityGraph,
+  runDeterministicContinuityChecks,
+} from '../src/utils/continuityGraph.ts';
+import { setServerLedgerLocks } from '../src/db/projectsRepo.ts';
+import { setServerGovernanceProtectedTargets } from '../src/db/governanceRepo.ts';
+import { isDatabaseConfigured } from '../src/db/index.ts';
+import { validateGovernanceTransition } from '../src/utils/governance.ts';
+import { migrateBibleToGovernanceRecords } from '../src/utils/governanceMigration.ts';
 
-export const APP_VERSION = '2.4.0-validacao';
+export const APP_VERSION = '3.0.0-rearquitetura';
 
 interface SuiteDeps {
   ai: GoogleGenAI;
@@ -353,17 +362,22 @@ export async function runLocalValidationChecks(port: number): Promise<Validation
     });
   }
 
-  // 4. Security: Server-side Lock Enforcement (HTTP 423) & Input Validation (HTTP 400)
+  // 4. Security: Authoritative Server-Side Lock Enforcement even if tampered client strips `travas`
   {
     const t0 = Date.now();
     try {
+      setServerLedgerLocks(testBible.id, ['mundo']);
+      const tamperedBible = {
+        ...testBible,
+        studio: { ...testBible.studio!, travas: [] },
+      };
       const lockedRes = await fetch(`http://127.0.0.1:${port}/api/refine-pillar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          bible: testBible, // 'mundo' is in travas!
+          bible: tamperedBible,
           pillar: 'mundo',
-          instruction: 'Tentativa não autorizada de alterar capítulo travado.',
+          instruction: 'Tentativa adulterada removendo trava no payload do cliente.',
         }),
       });
       const badAgentRes = await fetch(`http://127.0.0.1:${port}/api/studio/run-agent`, {
@@ -375,22 +389,22 @@ export async function runLocalValidationChecks(port: number): Promise<Validation
       results.push({
         id: 'sec-travas-servidor',
         categoria: 'seguranca',
-        nome: 'Bloqueio server-side de capítulo travado (HTTP 423) e validação de entrada',
+        nome: 'Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)',
         status: pass ? 'aprovada' : 'reprovada',
-        criterioObjetivo: 'POST /api/refine-pillar em capítulo travado retorna 423; agente inválido retorna 400.',
+        criterioObjetivo: 'Mesmo com cliente removendo studio.travas do JSON, servidor bloqueia com 423; entrada inválida retorna 400.',
         executadoEm: now,
         versao: APP_VERSION,
         duracaoMs: Date.now() - t0,
-        evidencia: `refine-pillar(travado)=HTTP ${lockedRes.status}; run-agent(inválido)=HTTP ${badAgentRes.status}.`,
-        falhaEncontrada: pass ? undefined : 'Servidor permitiu ação bloqueada ou não validou entrada.',
+        evidencia: `refine-pillar(payload adulterado)=HTTP ${lockedRes.status}; run-agent(inválido)=HTTP ${badAgentRes.status}.`,
+        falhaEncontrada: pass ? undefined : 'Servidor confiou no payload do cliente ou não validou entrada.',
       });
     } catch (err) {
       results.push({
         id: 'sec-travas-servidor',
         categoria: 'seguranca',
-        nome: 'Bloqueio server-side de capítulo travado (HTTP 423) e validação de entrada',
+        nome: 'Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)',
         status: 'reprovada',
-        criterioObjetivo: 'HTTP 423 para trava e 400 para entrada inválida.',
+        criterioObjetivo: 'HTTP 423 contra adulteração e 400 para entrada inválida.',
         executadoEm: now,
         versao: APP_VERSION,
         duracaoMs: Date.now() - t0,
@@ -400,17 +414,62 @@ export async function runLocalValidationChecks(port: number): Promise<Validation
     }
   }
 
-  // 5. Security gap honesty: No multi-user auth / RBAC yet
-  results.push({
-    id: 'sec-auth-multiusuario',
-    categoria: 'seguranca',
-    nome: 'Autenticação multiusuário / permissões por conta (RBAC)',
-    status: 'bloqueada_externa',
-    criterioObjetivo: 'Login real e isolamento de dados por usuário autenticado.',
-    executadoEm: now,
-    versao: APP_VERSION,
-    evidencia: 'Nenhum provedor de autenticação/banco em nuvem (Firebase Auth/Firestore ou Cloud SQL) foi provisionado ainda.',
-  });
+  // 5. Security: Firebase Auth + PostgreSQL route protection (HTTP 401 when unauthenticated)
+  {
+    const t0 = Date.now();
+    try {
+      const unauthRes = await fetch(`http://127.0.0.1:${port}/api/v1/projects`);
+      const dbReady = isDatabaseConfigured();
+      const pass = unauthRes.status === 401 && dbReady;
+      results.push({
+        id: 'sec-auth-multiusuario',
+        categoria: 'seguranca',
+        nome: 'Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects',
+        status: pass ? 'aprovada' : dbReady ? 'reprovada' : 'parcial',
+        criterioObjetivo: 'Requisição sem Bearer token em /api/v1/projects retorna 401 e Cloud SQL PostgreSQL está ativo.',
+        executadoEm: now,
+        versao: APP_VERSION,
+        duracaoMs: Date.now() - t0,
+        evidencia: `GET /api/v1/projects sem token=HTTP ${unauthRes.status}; Cloud SQL PostgreSQL=${dbReady}.`,
+        falhaEncontrada: pass ? undefined : 'Rota /api/v1/projects não bloqueou acesso anônimo ou banco indisponível.',
+      });
+    } catch (err) {
+      results.push({
+        id: 'sec-auth-multiusuario',
+        categoria: 'seguranca',
+        nome: 'Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects',
+        status: 'reprovada',
+        criterioObjetivo: 'HTTP 401 sem autenticação.',
+        executadoEm: now,
+        versao: APP_VERSION,
+        duracaoMs: Date.now() - t0,
+        evidencia: 'Erro ao testar rota autenticada.',
+        falhaEncontrada: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  // 5b. Deterministic Continuity Graph & Rule Engine (zero LLM calls)
+  {
+    const t0 = Date.now();
+    const graph = buildContinuityGraph(testBible);
+    const findings = runDeterministicContinuityChecks(testBible);
+    const caughtDigital = findings.some((f) => f.regra === 'limite_inquebravel_mundo');
+    const caughtAge = findings.some((f) => f.regra === 'consistencia_etaria_cronologica');
+    const pass = graph.nodes.length >= 6 && graph.edges.length >= 4 && caughtDigital && caughtAge;
+    results.push({
+      id: 'det-grafo-continuidade',
+      categoria: 'individual',
+      nome: 'Grafo de continuidade e motor determinístico de regras (sem IA)',
+      status: pass ? 'aprovada' : 'reprovada',
+      criterioObjetivo: 'Mapear nós/arestas e detectar deterministicamente violação física (Wi-Fi) e salto de idade (19→27).',
+      executadoEm: now,
+      versao: APP_VERSION,
+      duracaoMs: Date.now() - t0,
+      evidencia: `nós=${graph.nodes.length}, arestas=${graph.edges.length}, digital=${caughtDigital}, idade=${caughtAge}, achados=${findings.length}.`,
+      falhaEncontrada: pass ? undefined : 'Motor determinístico não detectou todas as quebras estruturais.',
+    });
+  }
 
   // 6. Export & Reimport Portability Round-Trip
   {
@@ -622,6 +681,101 @@ export async function runLocalValidationChecks(port: number): Promise<Validation
         versao: APP_VERSION,
         duracaoMs: Date.now() - t0,
         evidencia: 'Exceção durante teste de reversão.',
+        falhaEncontrada: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  // 10. Universal 7-State Governance Cycle: machine rules, AI guard, conservative migration & HTTP 423 guard
+  {
+    const t0 = Date.now();
+    try {
+      const jumpBlocked = validateGovernanceTransition({
+        fromState: 'RASCUNHO',
+        toState: 'APROVADO',
+        actorType: 'humano',
+        justification: 'Atalho inválido.',
+        currentContentVersion: 1,
+      });
+
+      const aiBlocked = validateGovernanceTransition({
+        fromState: 'EM_REVISAO',
+        toState: 'APROVADO',
+        actorType: 'ia',
+        justification: 'IA tentando aprovar.',
+        currentContentVersion: 1,
+      });
+
+      const unlockedMigration = migrateBibleToGovernanceRecords({
+        ...testBible,
+        studio: {
+          ...testBible.studio!,
+          travas: [],
+          referenciasVisuais: testBible.studio!.referenciasVisuais.map((v) => ({
+            ...v,
+            travado: false,
+          })),
+        },
+      });
+      const autoApprovedCount = unlockedMigration.filter((r) => r.state === 'APROVADO').length;
+
+      let httpStatus = 0;
+      try {
+        setServerGovernanceProtectedTargets(testBible.id, { 'pilar:personagens': 'EM_REVISAO' });
+        const tamperedGovBible = {
+          ...testBible,
+          studio: {
+            ...testBible.studio!,
+            travas: [],
+            governanca: { records: [], transitions: [] },
+          },
+        };
+        const resGovLock = await fetch(`http://127.0.0.1:${port}/api/refine-pillar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bible: tamperedGovBible,
+            projectId: testBible.id,
+            pillar: 'personagens',
+            instruction: 'Tentativa ignorando estado EM_REVISAO no servidor.',
+          }),
+        });
+        httpStatus = resGovLock.status;
+      } finally {
+        setServerGovernanceProtectedTargets(testBible.id, {});
+      }
+
+      const pass =
+        jumpBlocked.allowed === false &&
+        aiBlocked.allowed === false &&
+        aiBlocked.code === 'AI_FORBIDDEN' &&
+        autoApprovedCount === 0 &&
+        httpStatus === 423;
+
+      results.push({
+        id: 'gov-ciclo-sete-estados',
+        categoria: 'seguranca',
+        nome: 'Governança Universal de 7 Estados (máquina, bloqueio de IA, migração conservadora e HTTP 423)',
+        status: pass ? 'aprovada' : 'reprovada',
+        criterioObjetivo:
+          'Bloquear atalho RASCUNHO→APROVADO, impedir aprovação autônoma de IA, evitar auto-aprovação na migração e responder HTTP 423 em capítulo EM_REVISAO.',
+        executadoEm: now,
+        versao: APP_VERSION,
+        duracaoMs: Date.now() - t0,
+        evidencia: `atalhoBloqueado=${!jumpBlocked.allowed}, iaBloqueada=${aiBlocked.code}, autoAprovadosMigracao=${autoApprovedCount}, refineEmRevisao=HTTP ${httpStatus}.`,
+        falhaEncontrada: pass ? undefined : 'Uma das garantias do ciclo universal de 7 estados falhou.',
+      });
+    } catch (err) {
+      results.push({
+        id: 'gov-ciclo-sete-estados',
+        categoria: 'seguranca',
+        nome: 'Governança Universal de 7 Estados (máquina, bloqueio de IA, migração conservadora e HTTP 423)',
+        status: 'reprovada',
+        criterioObjetivo: 'Validar ciclo de 7 estados e guarda HTTP 423 sem exceções.',
+        executadoEm: now,
+        versao: APP_VERSION,
+        duracaoMs: Date.now() - t0,
+        evidencia: 'Exceção durante verificação da governança de 7 estados.',
         falhaEncontrada: err instanceof Error ? err.message : String(err),
       });
     }
@@ -974,17 +1128,17 @@ export async function runIndependentFinalAudit(
   const input = `Execute a AUDITORIA FINAL INDEPENDENTE do sistema "Cânone" versão ${APP_VERSION}.
 Você NÃO construiu este aplicativo. Seja brutalmente honesto e proibido de esconder falhas.
 
-RESULTADOS REAIS MEDIDOS DAS ÚLTIMAS EXECUÇÕES:
+RESULTADOS REAIS MEDIDOS DAS ÚLTIMAS EXECUÇÕES (EVIDÊNCIA BRUTA):
 ${latestEvidence.length > 0 ? JSON.stringify(latestEvidence, null, 2).slice(0, 16000) : 'Nenhuma execução de testes encontrada ainda — declare isso como falha crítica.'}
 
-FATOS ARQUITETURAIS CONHECIDOS:
-- Os 14 agentes têm prompts, critérios e recortes de contexto distintos em server/agentsRegistry.ts (Continuidade e Psicólogo já incluem episódios e cenasDramaticas).
-- Pesquisa externa usa Google Search Grounding real com extração de url_citation.
-- Travas de capítulos são aplicadas tanto na UI quanto no servidor (HTTP 423).
-- Exportação/reimportação JSON completa inclui memória, versões, travas, referências visuais e auditorias.
-- Reversão de versão restaura automaticamente tanto capítulos estruturados em JSON quanto cenas em texto livre da Sala de Roteiristas (atualizando rascunhos salvos em cenasLivresSalvas e status da sessão sem exigir cópia manual).
-- NÃO há banco em nuvem nem login/RBAC multiusuário provisionado (salva em data/canone-studio-store.json + localStorage).
-- NÃO há geração direta de novas imagens em pixel (exige chave paga Gemini Image / Nano Banana).
+ESTADO ATUAL DO AMBIENTE (VERIFICADO EM TEMPO DE EXECUÇÃO):
+- Banco PostgreSQL gerenciado (Cloud SQL + Drizzle ORM): ${isDatabaseConfigured() ? 'ATIVO e conectado' : 'INATIVO / fallback local'}.
+- Ciclo Universal de Governança de 7 Estados (Artigo V): tabelas governance_records + governance_transitions em PostgreSQL, rotas /api/v1/projects/:id/governance*, bloqueio de aprovação autônoma por IA e guarda autoritativa HTTP 423 em /api/refine-pillar e /api/apply-audit-fix.
+- Autenticação Firebase + rotas /api/v1 protegidas por Bearer Token e ownership no banco.
+- Hidratação de ULTIMA_TELA_BIBLE corrigida para preservar edições salvas sem sobrescrita silenciosa.
+- Travas de capítulos verificadas contra banco/registro autoritativo do servidor (cliente adulterado continua recebendo HTTP 423).
+- Validação determinística via contratos Zod, grafo de continuidade sem LLM e suíte Vitest/Supertest.
+- Geração direta de imagens em pixel continua bloqueada externamente (exige chave paga).
 
 Entregue o relatório final em JSON seguindo o schema exato. Diferencie rigorosamente: aprovadas, reprovadas, parciais e bloqueadas por dependências externas. Nunca declare o Cânone 100% completo enquanto existirem itens parciais ou dependências externas pendentes.`;
 

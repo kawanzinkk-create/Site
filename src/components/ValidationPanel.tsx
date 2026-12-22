@@ -113,7 +113,7 @@ export function ValidationPanel() {
             type="button"
             disabled={Boolean(isRunning)}
             onClick={() => handleRunSuite('rapida')}
-            className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer"
           >
             {isRunning === 'rapida' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
             Suíte rápida (integridade, travas, JSON, escala)
@@ -123,7 +123,7 @@ export function ValidationPanel() {
             type="button"
             disabled={Boolean(isRunning)}
             onClick={() => handleRunSuite('agentes')}
-            className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer"
           >
             {isRunning === 'agentes' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
             Testes reais dos agentes (IA + busca web)
@@ -133,7 +133,7 @@ export function ValidationPanel() {
             type="button"
             disabled={Boolean(isRunning)}
             onClick={() => handleRunSuite('completa')}
-            className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer"
           >
             {isRunning === 'completa' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
             Executar regressão completa
@@ -143,7 +143,7 @@ export function ValidationPanel() {
             type="button"
             disabled={Boolean(isRunning)}
             onClick={handleFinalAudit}
-            className="inline-flex items-center gap-2 rounded-md border border-[#D4A14B]/50 px-4 py-2 text-xs font-medium text-[#D4A14B] hover:bg-[#D4A14B]/10 disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-[#D4A14B]/50 px-4 py-2 text-xs font-medium text-[#D4A14B] hover:bg-[#D4A14B]/10 disabled:opacity-50 cursor-pointer"
           >
             {isRunning === 'audit' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldAlert className="h-3.5 w-3.5" />}
             Auditoria final independente

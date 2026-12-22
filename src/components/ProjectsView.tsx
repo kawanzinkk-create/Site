@@ -3,6 +3,8 @@ import { ArrowUpRight, Copy, Download, FileJson, Search, Trash2, Upload } from '
 import type { FranchiseBible } from '../types';
 import { bibleToMarkdown, downloadMarkdownFile } from '../utils/exportMarkdown';
 import { downloadFranchiseJson, parseAndValidateFranchiseImport } from '../utils/exportPortability';
+import { ensureStudioState } from '../utils/studioVersioning';
+import { GovernanceBadge } from './GovernanceBadge';
 
 interface ProjectsViewProps {
   projects: FranchiseBible[];
@@ -89,7 +91,7 @@ export function ProjectsView({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12 space-y-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-10">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/10 pb-8">
         <div className="space-y-2">
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#F4F1EA]">
@@ -112,7 +114,7 @@ export function ProjectsView({
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-sm font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2 text-sm font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] cursor-pointer whitespace-nowrap"
           >
             <Upload className="h-4 w-4" />
             Reimportar .json
@@ -120,7 +122,7 @@ export function ProjectsView({
           <button
             type="button"
             onClick={onNewFranchise}
-            className="rounded-md bg-[#D4A14B] px-4 py-2 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-[44px] rounded-md bg-[#D4A14B] px-4 py-2 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] cursor-pointer whitespace-nowrap shrink-0"
           >
             Nova Franquia
           </button>
@@ -163,6 +165,9 @@ export function ProjectsView({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filtered.map((project) => {
             const isActive = project.id === activeId;
+            const ipGov = ensureStudioState(project).governanca?.records.find(
+              (r) => r.targetType === 'franquia_ip'
+            );
             return (
               <article
                 key={project.id}
@@ -177,6 +182,14 @@ export function ProjectsView({
                     <span className="tabular-nums">{project.episodios.length} episódios</span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums">{formatDate(project.atualizadoEm)}</span>
+                    {ipGov && (
+                      <GovernanceBadge
+                        state={ipGov.state}
+                        version={ipGov.version}
+                        needsReview={ipGov.needsReview}
+                        compact
+                      />
+                    )}
                     {isActive && (
                       <>
                         <span aria-hidden="true">·</span>

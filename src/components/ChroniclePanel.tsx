@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { BookOpen, Check, Copy, Download, Loader2, PenLine } from 'lucide-react';
 import type { ChronicleSection, CommunityChapter, FranchiseBible } from '../types';
+import { optionalAuthFetch } from '../lib/firebase';
+import { ensureStudioState } from '../utils/studioVersioning';
 import { downloadMarkdownFile } from '../utils/exportMarkdown';
 
 interface ChroniclePanelProps {
   bible: FranchiseBible;
-  onUpdateBible: (updated: FranchiseBible) => void;
+  onUpdateBible: (
+    updated: FranchiseBible,
+    opts?: { skipCloudSave?: boolean; serverVersion?: number }
+  ) => void;
 }
 
 const DEFAULT_COMMUNITY_BLUEPRINTS: CommunityChapter[] = [
@@ -114,11 +119,28 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
 
   const handleGenerate = async (customInstruction?: string) => {
     if (isGenerating) return;
+    const studio = ensureStudioState(bible);
+    const cronicaGov = studio.governanca?.records.find(
+      (r) => r.targetId === `cronica:${selectedId}` || r.targetId === 'pilar:cronica'
+    );
+    if (
+      studio.travas.includes('cronica') ||
+      cronicaGov?.state === 'APROVADO' ||
+      cronicaGov?.state === 'EM_REVISAO'
+    ) {
+      setError(
+        cronicaGov
+          ? `Crônica (${selectedId}) protegida no estado ${cronicaGov.state}. Abra nova versão em Rascunho em Memória & Versões antes de reescrever por IA.`
+          : 'O pilar Crônica está travado em Memória & Versões. Destrave antes de reescrever por IA.'
+      );
+      return;
+    }
+
     setIsGenerating(true);
     setError(null);
 
     try {
-      const response = await fetch('/api/generate-chronicle', {
+      const response = await optionalAuthFetch('/api/generate-chronicle', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -130,7 +152,11 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível escrever esta crônica agora.');
+        const msg =
+          typeof data?.error === 'string'
+            ? data.error
+            : data?.error?.message || 'Não foi possível escrever esta crônica agora.';
+        throw new Error(msg);
       }
 
       const nextChronicle: ChronicleSection = {

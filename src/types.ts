@@ -1,3 +1,5 @@
+import type { GovernanceRecord, GovernanceTransitionLog } from './utils/governance';
+
 export type TonePreset =
   | 'fantasia-epica'
   | 'misterio-escola'
@@ -794,6 +796,10 @@ export interface FranchiseStudioState {
     titulo: string;
     texto: string;
     restauradaEm: string;
+  };
+  governanca?: {
+    records: GovernanceRecord[];
+    transitions: GovernanceTransitionLog[];
   };
 }
 

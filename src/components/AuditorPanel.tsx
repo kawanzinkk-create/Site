@@ -20,6 +20,9 @@ import type {
   FranchiseBible,
 } from '../types';
 import { downloadMarkdownFile } from '../utils/exportMarkdown';
+import { optionalAuthFetch } from '../lib/firebase';
+import { ensureStudioState } from '../utils/studioVersioning';
+import { GovernanceBadge } from './GovernanceBadge';
 
 interface AuditorPanelProps {
   bible: FranchiseBible;
@@ -363,7 +366,7 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
     setActionNotice(null);
 
     try {
-      const response = await fetch('/api/apply-audit-fix', {
+      const response = await optionalAuthFetch('/api/apply-audit-fix', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -376,7 +379,11 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
 
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Não foi possível aplicar esta correção automaticamente.');
+        const msg =
+          typeof data?.error === 'string'
+            ? data.error
+            : data?.error?.message || 'Não foi possível aplicar esta correção automaticamente.';
+        throw new Error(msg);
       }
 
       const nextAchados = activeReport.achados.map((item) =>
@@ -440,7 +447,17 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
       {/* Header & Mode Switch */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-medium text-[#D4A14B]">Auditor IA · Continuidade & Voz</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-medium text-[#D4A14B]">Auditor IA · Continuidade & Voz</p>
+            <GovernanceBadge
+              state={
+                ensureStudioState(bible).governanca?.records.find(
+                  (r) => r.department === 'validacao'
+                )?.state || 'EM_REVISAO'
+              }
+              compact
+            />
+          </div>
           <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
             Verifique furos, contradições e linguagem genérica
           </h2>

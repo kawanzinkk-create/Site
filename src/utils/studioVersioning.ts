@@ -6,6 +6,7 @@ import type {
   VersionSnapshot,
   VisualReferenceLock,
 } from '../types';
+import { migrateBibleToGovernanceRecords } from './governanceMigration.ts';
 
 export function createEmptyStudioState(): FranchiseStudioState {
   return {
@@ -157,7 +158,7 @@ export function seedInitialVisualLocks(bible: FranchiseBible): VisualReferenceLo
 
 export function ensureStudioState(bible: FranchiseBible): FranchiseStudioState {
   if (bible.studio) {
-    return {
+    const base: FranchiseStudioState = {
       ...createEmptyStudioState(),
       ...bible.studio,
       memoria:
@@ -169,11 +170,30 @@ export function ensureStudioState(bible: FranchiseBible): FranchiseStudioState {
           ? bible.studio.referenciasVisuais
           : seedInitialVisualLocks(bible),
     };
+    const existingRecords = base.governanca?.records || [];
+    const existingTransitions = base.governanca?.transitions || [];
+    return {
+      ...base,
+      governanca: {
+        records:
+          existingRecords.length > 0
+            ? existingRecords
+            : migrateBibleToGovernanceRecords({ ...bible, studio: base }),
+        transitions: existingTransitions,
+      },
+    };
   }
-  return {
+  const fresh: FranchiseStudioState = {
     ...createEmptyStudioState(),
     memoria: seedInitialMemoryFromBible(bible),
     referenciasVisuais: seedInitialVisualLocks(bible),
+  };
+  return {
+    ...fresh,
+    governanca: {
+      records: migrateBibleToGovernanceRecords({ ...bible, studio: fresh }),
+      transitions: [],
+    },
   };
 }
 

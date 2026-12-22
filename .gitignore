@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+audit-results/
+canone-visual-audit.zip
+data/server-governance.json
+data/server-locks.json

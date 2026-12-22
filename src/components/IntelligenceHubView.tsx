@@ -27,6 +27,7 @@ import type {
 } from '../types';
 import { ensureStudioState } from '../utils/studioVersioning';
 import { ValidationPanel } from './ValidationPanel';
+import { GovernanceBadge } from './GovernanceBadge';
 
 interface IntelligenceHubViewProps {
   bible: FranchiseBible;
@@ -323,9 +324,18 @@ export function IntelligenceHubView({
       {/* Header */}
       <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-8">
         <div className="space-y-2 max-w-3xl">
-          <p className="text-xs font-medium text-[#D4A14B]">
-            Estúdio Inteligente · Franquia ativa: {bible.tituloDaFranquia}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-medium text-[#D4A14B]">
+              Estúdio Inteligente · Franquia ativa: {bible.tituloDaFranquia}
+            </p>
+            <GovernanceBadge
+              state={
+                studio.governanca?.records.find((r) => r.department === 'inteligencia')?.state ||
+                'PROPOSTA'
+              }
+              compact
+            />
+          </div>
           <h1 className="font-display text-3xl sm:text-5xl font-semibold leading-[1.08] text-[#F4F1EA]">
             Central de Inteligência
           </h1>
@@ -347,9 +357,9 @@ export function IntelligenceHubView({
           <button
             type="button"
             onClick={() => onOpenWorkspaceTab('memoria')}
-            className="rounded-md border border-white/20 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] transition-colors cursor-pointer whitespace-nowrap"
+            className="rounded-md border border-[#D4A14B]/40 bg-[#D4A14B]/10 px-4 py-2 text-xs font-medium text-[#E8C073] hover:border-[#D4A14B] hover:text-[#F4F1EA] transition-colors cursor-pointer whitespace-nowrap"
           >
-            Memória & Versões
+            Governança 7 Estados & Memória ({studio.governanca?.records.length || 0})
           </button>
         </div>
       </header>

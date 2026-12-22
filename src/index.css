@@ -4,6 +4,34 @@
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Cânone Editorial Dark Tokens */
+  --color-canone-bg: #0e0e10;
+  --color-canone-surface: #161619;
+  --color-canone-surface-elevated: #1c1c20;
+  --color-canone-surface-hover: #212126;
+
+  --color-canone-gold: #d4a14b;
+  --color-canone-gold-hover: #e1b262;
+  --color-canone-bronze: #9e7432;
+
+  --color-canone-ink: #f4f1ea;
+  --color-canone-ink-secondary: #d8d4cb;
+  --color-canone-ink-muted: #9c9a93;
+
+  --color-canone-success: #7db88e;
+  --color-canone-info: #7db3d4;
+  --color-canone-danger: #e07a6b;
+}
+
+:root {
+  --canone-border-subtle: rgba(255, 255, 255, 0.08);
+  --canone-border-default: rgba(255, 255, 255, 0.12);
+  --canone-border-strong: rgba(255, 255, 255, 0.22);
+  --canone-border-gold: rgba(212, 161, 75, 0.45);
+  --canone-radius-sm: 4px;
+  --canone-radius-md: 6px;
+  --canone-radius-lg: 8px;
 }
 
 @layer base {
@@ -12,6 +40,7 @@
     color: #f4f1ea;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
@@ -20,9 +49,17 @@
     min-height: 100vh;
   }
 
-  h1, h2, h3, .font-display {
+  h1,
+  h2,
+  h3,
+  .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d4a14b;
+    outline-offset: 2px;
   }
 }
 
@@ -50,7 +87,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

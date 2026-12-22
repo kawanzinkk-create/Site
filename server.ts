@@ -4,6 +4,18 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { registerStudioRoutes } from './server/studioRoutes.ts';
+import { registerV1Routes } from './server/v1Routes.ts';
+import { optionalAuth, type AuthRequest } from './src/middleware/auth.ts';
+import { getUserByUid } from './src/db/users.ts';
+import { getAuthoritativeLockedPillars } from './src/db/projectsRepo.ts';
+import { getAuthoritativeGovernanceProtectedTargets } from './src/db/governanceRepo.ts';
+import { DEFAULT_AI_MODEL, wrapUntrustedContent } from './server/providers/aiProvider.ts';
+import {
+  ApplyAuditFixContractSchema,
+  buildApiErrorBody,
+  RefinePillarContractSchema,
+} from './server/schemas/contracts.ts';
+import type { FranchiseBible } from './src/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,7 +27,7 @@ const ai = new GoogleGenAI({
   httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
 });
 
-const MODEL_ID = 'gemini-helium';
+const MODEL_ID = DEFAULT_AI_MODEL;
 
 const TONE_LABELS: Record<string, string> = {
   'fantasia-epica': 'Fantasia Épica (escala mítica, legado e sacrifício no nível de Senhor dos Anéis)',
@@ -345,13 +357,60 @@ function safeParseJson<T>(rawText: string | undefined): T {
   return JSON.parse(cleaned) as T;
 }
 
-const app = express();
-app.use(express.json({ limit: '2mb' }));
+export const app = express();
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+app.use(express.json({ limit: '5mb' }));
+
+// Lightweight per-IP AI rate limiter to protect budget/quota
+const aiRateBuckets = new Map<string, { count: number; resetAt: number }>();
+function aiRateLimit(req: express.Request, res: express.Response, next: express.NextFunction): void {
+  if (process.env['VITEST']) {
+    next();
+    return;
+  }
+  const key = req.ip || 'local';
+  const now = Date.now();
+  const bucket = aiRateBuckets.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    aiRateBuckets.set(key, { count: 1, resetAt: now + 60_000 });
+    next();
+    return;
+  }
+  if (bucket.count >= 45) {
+    res.status(429).json(
+      buildApiErrorBody({
+        code: 'RATE_LIMITED',
+        message: 'Muitas requisições em sequência. Aguarde alguns segundos antes de tentar novamente.',
+      })
+    );
+    return;
+  }
+  bucket.count += 1;
+  next();
+}
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
+  res.json({ ok: true, dbMode: process.env['SQL_HOST'] ? 'postgresql' : 'local_fallback' });
 });
+
+// Downloadable Frente 01 architecture audit report
+app.get('/download/FRENTE_01_AUDITORIA_ARQUITETURA.md', (_req, res) => {
+  const reportPath = path.resolve(
+    __dirname,
+    'docs',
+    'auditorias',
+    'FRENTE_01_AUDITORIA_ARQUITETURA.md'
+  );
+  res.download(reportPath, 'FRENTE_01_AUDITORIA_ARQUITETURA.md');
+});
+
+registerV1Routes(app);
 
 // 1. Expand a short seed into a full Showrunner Franchise Bible
 app.post('/api/generate-bible', async (req, res) => {
@@ -415,20 +474,38 @@ Atenção:
 });
 
 // 2. Refine a SINGLE pillar while locking full continuity with the rest of the Bible
-app.post('/api/refine-pillar', async (req, res) => {
+app.post('/api/refine-pillar', aiRateLimit, optionalAuth, async (req: AuthRequest, res) => {
   try {
-    const { bible, pillar, instruction } = req.body ?? {};
-
-    if (!bible || !pillar || !instruction || typeof instruction !== 'string' || instruction.trim().length < 3) {
-      res.status(400).json({ error: 'Informe a instrução de ajuste para refinar este capítulo.' });
+    const parsedReq = RefinePillarContractSchema.safeParse(req.body);
+    if (!parsedReq.success) {
+      res.status(400).json({ error: 'Informe a instrução de ajuste e um capítulo válido para refinar.' });
       return;
     }
 
-    const lockedAreas: string[] = Array.isArray(bible?.studio?.travas) ? bible.studio.travas : [];
-    if (lockedAreas.includes(String(pillar))) {
+    const { bible, pillar, instruction } = parsedReq.data;
+    const ownerUser = req.user ? await getUserByUid(req.user.uid) : null;
+    const clientLocks = Array.isArray((bible as { studio?: { travas?: unknown[] } })?.studio?.travas)
+      ? ((bible as { studio?: { travas?: unknown[] } }).studio!.travas as string[]).map(String)
+      : [];
+    const authLocks = await getAuthoritativeLockedPillars({
+      projectId: parsedReq.data.projectId || bible.id,
+      ownerUserId: ownerUser?.id,
+      clientFallbackLocks: clientLocks,
+    });
+    const govProtected = await getAuthoritativeGovernanceProtectedTargets({
+      projectId: parsedReq.data.projectId || bible.id,
+      ownerUserId: ownerUser?.id,
+    });
+    const govState = govProtected.protectedTargets[`pilar:${pillar}`];
+
+    if (authLocks.locks.includes(String(pillar)) || govState === 'APROVADO' || govState === 'EM_REVISAO') {
       res.status(423).json({
-        error: `Bloqueio de segurança: o capítulo "${pillar}" está travado em Memória & Versões. Destrave manualmente antes de modificar.`,
+        error: govState
+          ? `Bloqueio de governança (${govProtected.source}): o capítulo "${pillar}" está no estado ${govState} e exige fluxo formal (nova versão ou saída de revisão) antes de ser modificado.`
+          : `Bloqueio autoritativo (${authLocks.source}): o capítulo "${pillar}" está travado no servidor e não pode ser alterado automaticamente.`,
         locked: true,
+        governanceState: govState || undefined,
+        lockSource: govState ? govProtected.source : authLocks.source,
       });
       return;
     }
@@ -449,23 +526,24 @@ app.post('/api/refine-pillar', async (req, res) => {
       return;
     }
 
+    const fullBible = bible as unknown as FranchiseBible;
     const contextSummary = JSON.stringify({
-      tituloDaFranquia: bible.tituloDaFranquia,
-      logline: bible.logline,
-      conflitoFilosofico: bible.conflitoFilosofico,
-      mundo: bible.mundo?.nomeDoMundo,
-      regraFundamental: bible.mundo?.regraFundamental,
-      personagens: (bible.personagens || []).map((p: { nome: string; papel: string; corAssinaturaHex: string }) => ({
+      tituloDaFranquia: fullBible.tituloDaFranquia,
+      logline: fullBible.logline,
+      conflitoFilosofico: fullBible.conflitoFilosofico,
+      mundo: fullBible.mundo?.nomeDoMundo,
+      regraFundamental: fullBible.mundo?.regraFundamental,
+      personagens: (fullBible.personagens || []).map((p) => ({
         nome: p.nome,
         papel: p.papel,
         cor: p.corAssinaturaHex,
       })),
-      paletaAtual: (bible.cores?.paleta || []).map((c: { nome: string; hex: string; proporcao: string }) => ({
+      paletaAtual: (fullBible.cores?.paleta || []).map((c) => ({
         nome: c.nome,
         hex: c.hex,
         proporcao: c.proporcao,
       })),
-      silhuetaTraje: bible.trajes?.silhuetaCinquentaMetros,
+      silhuetaTraje: fullBible.trajes?.silhuetaCinquentaMetros,
     });
 
     const promptInput = `Contexto fixo da franquia (NÃO quebre a continuidade com esses elementos):
@@ -475,7 +553,7 @@ Valor atual do capítulo "${target.label}":
 ${JSON.stringify(bible[target.label], null, 2)}
 
 Ajuste pedido pelo criador EXCLUSIVAMENTE para o capítulo "${target.label}":
-"${instruction.trim()}"
+${wrapUntrustedContent('instrucao_refinamento', instruction.trim(), 4000)}
 
 Reescreva o capítulo "${target.label}" aplicando o ajuste com profundidade de cinema, mantendo total coerência com os personagens, cores, regras de mundo e tom da franquia acima. Retorne APENAS o JSON do capítulo "${target.label}".`;
 
@@ -500,13 +578,41 @@ Reescreva o capítulo "${target.label}" aplicando o ajuste com profundidade de c
 });
 
 // 3. Expand a TikTok episode into a second-by-second shooting script
-app.post('/api/generate-episode-script', async (req, res) => {
+app.post('/api/generate-episode-script', optionalAuth, async (req: AuthRequest, res) => {
   try {
     const { bible, episodeNumber } = req.body ?? {};
     const ep = (bible?.episodios || []).find((item: { numero: number }) => item.numero === Number(episodeNumber));
 
     if (!bible || !ep) {
       res.status(400).json({ error: 'Episódio não encontrado na bíblia da franquia.' });
+      return;
+    }
+
+    const ownerUser = req.user ? await getUserByUid(req.user.uid) : null;
+    const clientLocks = Array.isArray((bible as { studio?: { travas?: unknown[] } })?.studio?.travas)
+      ? ((bible as { studio?: { travas?: unknown[] } }).studio!.travas as string[]).map(String)
+      : [];
+    const authLocks = await getAuthoritativeLockedPillars({
+      projectId: bible.id,
+      ownerUserId: ownerUser?.id,
+      clientFallbackLocks: clientLocks,
+    });
+    const govProtected = await getAuthoritativeGovernanceProtectedTargets({
+      projectId: bible.id,
+      ownerUserId: ownerUser?.id,
+    });
+    const epGovState =
+      govProtected.protectedTargets[`ep:${ep.numero}`] ||
+      govProtected.protectedTargets['pilar:episodios'];
+
+    if (authLocks.locks.includes('episodios') || epGovState === 'APROVADO' || epGovState === 'EM_REVISAO') {
+      res.status(423).json({
+        error: epGovState
+          ? `Bloqueio de governança (${govProtected.source}): o Episódio ${ep.numero} está protegido no estado ${epGovState} e exige fluxo formal antes de gerar novo roteiro.`
+          : `Bloqueio autoritativo (${authLocks.source}): o capítulo "episodios" está travado no servidor.`,
+        locked: true,
+        governanceState: epGovState || undefined,
+      });
       return;
     }
 
@@ -582,7 +688,7 @@ function clampToMaxChars(text: string, maxChars: number): string {
 }
 
 // 4. Generate or rewrite a poetic Tolkien-inspired chronicle strictly <= 5,000 characters
-app.post('/api/generate-chronicle', async (req, res) => {
+app.post('/api/generate-chronicle', optionalAuth, async (req: AuthRequest, res) => {
   try {
     const { bible, chapterId, communityMeta, instruction } = req.body ?? {};
 
@@ -593,6 +699,39 @@ app.post('/api/generate-chronicle', async (req, res) => {
 
     const isGeneral = !chapterId || chapterId === 'geral';
     const maxChars = 5000;
+
+    const ownerUser = req.user ? await getUserByUid(req.user.uid) : null;
+    const clientLocks = Array.isArray((bible as { studio?: { travas?: unknown[] } })?.studio?.travas)
+      ? ((bible as { studio?: { travas?: unknown[] } }).studio!.travas as string[]).map(String)
+      : [];
+    const authLocks = await getAuthoritativeLockedPillars({
+      projectId: bible.id,
+      ownerUserId: ownerUser?.id,
+      clientFallbackLocks: clientLocks,
+    });
+    const govProtected = await getAuthoritativeGovernanceProtectedTargets({
+      projectId: bible.id,
+      ownerUserId: ownerUser?.id,
+    });
+    const chronicleTargetKey = `cronica:${isGeneral ? 'geral' : String(chapterId)}`;
+    const chronicleGovState =
+      govProtected.protectedTargets[chronicleTargetKey] ||
+      govProtected.protectedTargets['pilar:cronica'];
+
+    if (
+      authLocks.locks.includes('cronica') ||
+      chronicleGovState === 'APROVADO' ||
+      chronicleGovState === 'EM_REVISAO'
+    ) {
+      res.status(423).json({
+        error: chronicleGovState
+          ? `Bloqueio de governança (${govProtected.source}): esta crônica está no estado ${chronicleGovState} e exige fluxo formal antes de ser reescrita.`
+          : `Bloqueio autoritativo (${authLocks.source}): a Crônica está travada no servidor.`,
+        locked: true,
+        governanceState: chronicleGovState || undefined,
+      });
+      return;
+    }
 
     const chronicleSchema = {
       type: 'object',
@@ -766,9 +905,7 @@ Regras obrigatórias:
         ? `MODO: TEXTO / ROTEIRO EXTERNO COLADO PELO CRIADOR
 ${referenceCanon ? `\nREGRAS DE REFERÊNCIA DA FRANQUIA ATIVA (verifique também se o texto contradiz estas regras):\n${JSON.stringify(referenceCanon).slice(0, 6000)}\n` : ''}
 TEXTO PARA AUDITAR:
-"""
-${externalText.trim().slice(0, 28000)}
-"""`
+${wrapUntrustedContent('roteiro_externo_auditoria', externalText.trim(), 28000)}`
         : `MODO: AUDITORIA COMPLETA DA FRANQUIA ATIVA "${bible.tituloDaFranquia}"
 DADOS COMPLETOS (Mundo, Regras, Personagens, Trajes, Cores, Episódios, Crônica e Prompts):
 ${JSON.stringify({
@@ -867,13 +1004,14 @@ Faça agora uma auditoria rigorosa, retornando entre 6 e 14 achados realmente ú
 });
 
 // 6. Apply a single audit fix surgically to a Franchise Bible pillar or external text
-app.post('/api/apply-audit-fix', async (req, res) => {
+app.post('/api/apply-audit-fix', aiRateLimit, optionalAuth, async (req: AuthRequest, res) => {
   try {
-    const { mode, bible, externalText, finding } = req.body ?? {};
-    if (!finding || !finding.sugestaoCorrecao) {
+    const parsedReq = ApplyAuditFixContractSchema.safeParse(req.body);
+    if (!parsedReq.success) {
       res.status(400).json({ error: 'Achado inválido para aplicação de correção.' });
       return;
     }
+    const { mode, bible, externalText, finding } = req.body ?? {};
 
     if (mode === 'externo') {
       if (!externalText || typeof externalText !== 'string') {
@@ -897,9 +1035,7 @@ CORREÇÃO A APLICAR: ${finding.sugestaoCorrecao}
 ${finding.trechoOriginalExterno ? `TRECHO ORIGINAL ALVO: "${finding.trechoOriginalExterno}"` : ''}
 
 TEXTO COMPLETO:
-"""
-${externalText}
-"""`;
+${wrapUntrustedContent('texto_externo_correcao', externalText, 30000)}`;
 
       const interaction = await ai.interactions.create({
         model: MODEL_ID,
@@ -921,11 +1057,26 @@ ${externalText}
 
     // Mode: franquia
     const pillar = finding.alvoCampo as string;
-    const lockedAreas: string[] = Array.isArray(bible?.studio?.travas) ? bible.studio.travas : [];
-    if (lockedAreas.includes(String(pillar))) {
+    const ownerUser = req.user ? await getUserByUid(req.user.uid) : null;
+    const clientLocks = Array.isArray(bible?.studio?.travas) ? bible.studio.travas.map(String) : [];
+    const authLocks = await getAuthoritativeLockedPillars({
+      projectId: bible?.id,
+      ownerUserId: ownerUser?.id,
+      clientFallbackLocks: clientLocks,
+    });
+    const govProtected = await getAuthoritativeGovernanceProtectedTargets({
+      projectId: bible?.id,
+      ownerUserId: ownerUser?.id,
+    });
+    const govState = govProtected.protectedTargets[`pilar:${pillar}`];
+    if (authLocks.locks.includes(String(pillar)) || govState === 'APROVADO' || govState === 'EM_REVISAO') {
       res.status(423).json({
-        error: `Bloqueio de segurança: o capítulo "${pillar}" está travado e não pode ser alterado automaticamente.`,
+        error: govState
+          ? `Bloqueio de governança (${govProtected.source}): o capítulo "${pillar}" está no estado ${govState} e não pode ser sobrescrito automaticamente sem fluxo formal.`
+          : `Bloqueio autoritativo (${authLocks.source}): o capítulo "${pillar}" está travado e não pode ser alterado automaticamente.`,
         locked: true,
+        governanceState: govState || undefined,
+        lockSource: govState ? govProtected.source : authLocks.source,
       });
       return;
     }
@@ -1045,7 +1196,9 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+if (!process.env['VITEST']) {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
