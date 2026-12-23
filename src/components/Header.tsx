@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import type { User } from '../lib/firebase';
 
-export type AppView = 'inicio' | 'estudio' | 'inteligencia' | 'projetos' | 'prompts' | 'metodo';
+export type AppView = 'inicio' | 'estudio' | 'inteligencia' | 'projetos' | 'prompts' | 'metodo' | 'agentes_chat';
 export type CloudSaveStatus = 'local_draft' | 'saving' | 'saved_cloud' | 'conflict' | 'error';
 
 interface HeaderProps {
@@ -37,6 +37,7 @@ const NAV_ITEMS: { id: AppView; label: string }[] = [
   { id: 'projetos', label: 'Projetos' },
   { id: 'prompts', label: 'Prompts' },
   { id: 'metodo', label: 'Método' },
+  { id: 'agentes_chat', label: 'Chat & Agentes (WhatsApp)' },
 ];
 
 const SAVE_STATUS_META: Record<

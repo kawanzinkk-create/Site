@@ -7,6 +7,8 @@ import type {
   VisualReferenceLock,
 } from '../types';
 import { migrateBibleToGovernanceRecords } from './governanceMigration.ts';
+import { createInitialCentralIntegridadeState } from './centralIntegridadeSeed.ts';
+import { createDefaultTrailerProject } from '../data/ultimaTelaDepartments.ts';
 
 export function createEmptyStudioState(): FranchiseStudioState {
   return {
@@ -26,9 +28,13 @@ export function createEmptyStudioState(): FranchiseStudioState {
       showrunner: 'sugestao_automatica',
       continuidade: 'sugestao_automatica',
       editor_literario: 'sugestao_automatica',
+      dept_incoerencia: 'sugestao_automatica',
       auditor_independente: 'exige_autorizacao',
       pesquisador: 'exige_autorizacao',
     },
+    pesquisasDesign: [],
+    varredurasIncoerencia: [],
+    trailerProjeto: createDefaultTrailerProject(),
   };
 }
 
@@ -174,6 +180,10 @@ export function ensureStudioState(bible: FranchiseBible): FranchiseStudioState {
     const existingTransitions = base.governanca?.transitions || [];
     return {
       ...base,
+      centralIntegridade:
+        base.centralIntegridade && base.centralIntegridade.registroMestre
+          ? base.centralIntegridade
+          : createInitialCentralIntegridadeState(bible),
       governanca: {
         records:
           existingRecords.length > 0
@@ -181,6 +191,12 @@ export function ensureStudioState(bible: FranchiseBible): FranchiseStudioState {
             : migrateBibleToGovernanceRecords({ ...bible, studio: base }),
         transitions: existingTransitions,
       },
+      pesquisasDesign: base.pesquisasDesign || [],
+      varredurasIncoerencia: base.varredurasIncoerencia || [],
+      trailerProjeto:
+        base.trailerProjeto && Array.isArray(base.trailerProjeto.clips) && base.trailerProjeto.clips.length > 0
+          ? base.trailerProjeto
+          : createDefaultTrailerProject(),
     };
   }
   const fresh: FranchiseStudioState = {
@@ -190,6 +206,7 @@ export function ensureStudioState(bible: FranchiseBible): FranchiseStudioState {
   };
   return {
     ...fresh,
+    centralIntegridade: createInitialCentralIntegridadeState(bible),
     governanca: {
       records: migrateBibleToGovernanceRecords({ ...bible, studio: fresh }),
       transitions: [],

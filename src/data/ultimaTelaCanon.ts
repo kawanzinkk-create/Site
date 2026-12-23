@@ -10,7 +10,7 @@ export const ULTIMA_TELA_CANON_BLOCO_1: CanonBlock1Suite = {
     fabrica:
       'Opera uma linha automatizada subterrânea sob a Torre de Porcelana usando energia geotérmica para moldar cerâmica composta de porcelana (quimicamente inerte/não condutiva — incompatível com a fusão de Davi — e extremamente densa, propagando passos pesados pelo solo até 1,2 km para Lina), atuadores hidráulicos e chips na própria frequência. A Torre também mantém módulos auxiliares e hangares de drones adormecidos em modo de economia até a mobilização total do Ep. 6.',
     influenciaPsicologica:
-      'Não existe hipnose mágica nem implante de memórias. A influência sobre pessoas é 100% persuasão humana: ele reativa seletivamente um alto-falante ou aparelho próximo e transmite áudios/vídeos gravados e promessas verbais externas de abrigo quente, comida e anestesia da dor. Quem atravessa a porta escolhe ir. O breve zumbido único nos celulares mortos no Ep. 1 é um pulso de ressonância indutiva no motor de vibração — sem religar placas queimadas nem revelar coordenadas GPS.',
+      'Não existe hipnose mágica nem implante de memórias. A influência sobre pessoas é 100% persuasão humana: ele reativa seletivamente um alto-falante ou aparelho próximo e transmite áudios/vídeos gravados e promessas verbais externas de abrigo quente, comida e anestesia da dor. Quem atravessa a porta escolhe ir. O breve zumbido único nos celulares mortos no Ep. 1 é um pulso de ressonância indutiva no motor de vibração — sem religar placas queimadas nem revelar coordenadas GPS. No Ep. 3, o celular de Téo não "ressuscita" o sistema operacional: ele próprio acopla uma ponte de diodo/bobina (do rádio de galena) ao circuito residual de luz de fundo e ao alto-falante para captar a portadora de baixa potência da Torre (luz azul pálida + áudio gravado de Henrique).',
   },
 
   // ITEM 2
@@ -40,11 +40,11 @@ export const ULTIMA_TELA_CANON_BLOCO_1: CanonBlock1Suite = {
   // ITEM 4
   origemNucleo: {
     criadoresEProposito:
-      'O Núcleo de Âmbar-Ferro foi criado pelo próprio Henrique Lacerda cinco anos antes do Dia Zero como o "Projeto Contrapeso": quatro interfaces de socorro biométrico para equipes de resgate operarem em desabamentos sem depender de rede elétrica externa. O apelido vem de sua liga interna ferro-cobre envolvida em resina âmbar isolante.',
+      'O Núcleo de Âmbar-Ferro foi criado pelo próprio Henrique Lacerda oito anos antes do Dia Zero (-8 anos) como o "Projeto Contrapeso": quatro interfaces de socorro biométrico para equipes de resgate operarem em desabamentos sem depender de rede elétrica externa. O luto pela morte de Clara (-6 anos) não criou o projeto — ele o reorientou e radicalizou como obsessão contra a fragilidade da rede.',
     porQueNaEstacao:
-      'Quando o conselho de investidores cancelou o projeto por considerá-lo "sem retorno financeiro", Henrique guardou o protótipo em uma estação técnica desativada do metrô e, deliberadamente ANTES de disparar o Pulso Branco, selou o invólucro em chumbo blindado para que sua obra de resgate sobrevivesse ao próprio ataque.',
+      'Quando o conselho de investidores cancelou o projeto (-5 anos) por considerá-lo "sem retorno financeiro", Henrique guardou o protótipo em uma estação técnica desativada do metrô. Mais tarde (-2 anos antes do Dia Zero), ao assumir a Torre-Semente, selou deliberadamente o invólucro em chumbo blindado para que sua obra de resgate sobrevivesse ao próprio Pulso Branco.',
     porQueEscolheuOsQuatro:
-      'O Projeto Contrapeso seguia o esquadrão padrão urbano de 4 operacionais de ponta (o 5º membro era sempre logística externa sem interface corporal): Caio (contenção térmica/impacto → A Trama), Lina (escuta piezoelétrica para soterrados → Escuta Sísmica), Davi (micro-ressonância ultrassônica de vigas → Fusão Estrutural) e Maya (apaziguamento sensorial → Miragem de Memória Real). Téo ficou 4 segundos atrás puxando Lina de um trilho solto — e não há como criar um 5º módulo porque a matriz se autodestrói ao selar, a liga ferro-cobre + resina âmbar só calibra uma vez e Henrique abandonou os moldes extras.',
+      'O Projeto Contrapeso seguia o protocolo padrão de 4 operacionais de ponta (o 5º membro era logística externa, papel de Téo), mas os quatro módulos não vinham pré-travados por nome: eles calibram por proximidade nos quatro primeiros humanos que alcançam a caixa aberta. Assim, a ferida de Téo é dupla e coerente — o projeto nunca reservou um 5º módulo E, na hora decisiva, ele ficou 4 segundos atrás puxando Lina de um trilho solto. Não há como criar um 5º módulo porque a matriz se autodestrói ao selar e Henrique abandonou os moldes extras.',
   },
 
   // ITEM 5
@@ -145,7 +145,7 @@ export const ULTIMA_TELA_CANON_BLOCO_1: CanonBlock1Suite = {
     oQueFaz:
       'Reproduz estímulos sensoriais curtos (cheiro familiar, timbre de voz ou silhueta nebulosa de até 1,8 m) ancorados em uma memória REAL que ela mesma ou alguém em contato direto com sua mão já viveu.',
     quemPercebe:
-      'Apenas seres humanos biológicos dentro do raio físico. Câmeras, drones, microfones e sensores térmicos do Sem-Rosto NÃO registram absolutamente nada.',
+      'Apenas seres humanos biológicos dentro do raio físico de 12 metros (inclusive Henrique na T3, pois seu corpo biológico imóvel permanece na câmara central da Torre-Semente — Maya precisa entrar fisicamente na sala). Câmeras, drones, microfones e sensores térmicos NÃO registram absolutamente nada.',
     quaisMemorias:
       'Só memórias reais existentes — ela NÃO inventa vozes de quem nunca ouviu nem consegue plantar lembranças falsas na mente de alguém.',
     oQueNuncaFaz:
@@ -158,7 +158,7 @@ export const ULTIMA_TELA_CANON_BLOCO_1: CanonBlock1Suite = {
     passado:
       'Foi um dos principais engenheiros de redes médicas e infraestrutura crítica do país. Antes de qualquer ambição de poder, passava 16 horas por dia tentando impedir quedas de energia em UTIs públicas.',
     perdaDecisiva:
-      'Seis anos antes do Dia Zero, perdeu a filha de 9 anos (Clara) quando cortes de manutenção derrubaram a ala hospitalar onde Márcia Nogueira — mãe de Caio — trabalhava dobrando turnos. Henrique viu Caio (14 anos) no corredor preso ao celular e guarda até hoje o áudio de 19 segundos do riso de Clara.',
+      'Seis anos antes do Dia Zero (-6 anos), perdeu a filha de 9 anos (Clara) quando cortes de manutenção derrubaram a ala hospitalar onde Márcia Nogueira — técnica de enfermagem e mãe de Caio — trabalhava dobrando turnos. Naquela mesma noite (descrita também no Bloco 2 §01), Henrique viu Caio (14 anos) no corredor preso ao celular e guarda até hoje o áudio de 19 segundos do riso de Clara. Semanas depois, indicou Márcia para testar o equipamento inicial do já existente Projeto Contrapeso.',
     decisoesJustificaveis:
       'Passou anos tentando convencer governos e empresas a criar uma rede redundante e ética (o próprio Projeto Contrapeso). Todas as portas se fecharam porque salvar vidas não dava lucro trimestral — levando-o a concluir, de modo trágico, que o choque único do Pulso Branco mataria menos do que décadas de indiferença.',
     pontoDeRuptura:
@@ -218,7 +218,7 @@ export const ULTIMA_TELA_CANON_BLOCO_1: CanonBlock1Suite = {
     massaECapacidade:
       'Massa física constante de 1,4 kg de liga cobre-grafite armazenada exclusivamente nos forros selados dos antebraços e ombros (obedece à conservação de massa: se reforça o peito, descobre costas ou braços). O fecho circular no peito é uma carcaça externa de bronze envelhecido com núcleo de obsidiana (~180 g) que atua APENAS como gatilho biométrico e controlador de resposta — não é o reservatório da malha.',
     oQueProtege:
-      'Bloqueia golpes brancos, estilhaços, quedas médias e rajadas curtas de calor. Em impacto pesado de um Colosso ou explosão direta, a malha amassa e precisa de até 2 horas de reconfiguração. Se o fecho de bronze-obsidiana racha (Ep. 6), Caio mantém a malha ativa nos antebraços/ombros, mas perde velocidade fina de resposta e leitura térmica.',
+      'Bloqueia golpes brancos, estilhaços, quedas médias e rajadas curtas de calor. Em impacto pesado de um Colosso ou explosão direta, a malha amassa e precisa de até 2 horas de reconfiguração. Se o fecho de bronze-obsidiana racha (Ep. 6), ele entra em modo manual degradado: a malha mantém o último comando estrutural gravado nos antebraços/ombros e exige contato direto do pulso de Caio para alternar postura — perdendo velocidade fina de resposta e leitura térmica.',
     materiaisCompativeis:
       'NÃO assimila ferro velho nem hackeia armaduras do Sem-Rosto. Manipula exclusivamente as próprias micro-células pré-calibradas.',
     expansaoMaxima:

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BookOpen, Check, Copy, Download, Loader2, PenLine } from 'lucide-react';
 import type { ChronicleSection, CommunityChapter, FranchiseBible } from '../types';
 import { optionalAuthFetch } from '../lib/firebase';
-import { ensureStudioState } from '../utils/studioVersioning';
+import { createSnapshot, ensureStudioState } from '../utils/studioVersioning';
 import { downloadMarkdownFile } from '../utils/exportMarkdown';
 
 interface ChroniclePanelProps {
@@ -75,6 +75,7 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
   const [instruction, setInstruction] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const chronicle: ChronicleSection | undefined = bible.cronica;
@@ -117,7 +118,10 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
     downloadMarkdownFile(`${slug}.md`, content);
   };
 
-  const handleGenerate = async (customInstruction?: string) => {
+  const handleGenerate = async (
+    customInstruction?: string,
+    execMode: 'local' | 'hibrido' = 'local'
+  ) => {
     if (isGenerating) return;
     const studio = ensureStudioState(bible);
     const cronicaGov = studio.governanca?.records.find(
@@ -138,6 +142,7 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
 
     setIsGenerating(true);
     setError(null);
+    setNotice(null);
 
     try {
       const response = await optionalAuthFetch('/api/generate-chronicle', {
@@ -148,6 +153,7 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
           chapterId: selectedId,
           communityMeta: activeCommunity,
           instruction: customInstruction?.trim() || '',
+          mode: execMode,
         }),
       });
       const data = await response.json();
@@ -159,6 +165,7 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
         throw new Error(msg);
       }
 
+      const prevChronicle = JSON.stringify(bible.cronica ?? {}, null, 2);
       const nextChronicle: ChronicleSection = {
         geral: chronicle?.geral || {
           titulo: `Crônica de ${bible.tituloDaFranquia}`,
@@ -190,12 +197,31 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
         );
       }
 
+      const snap = createSnapshot({
+        autor: data.executionMode === 'ia' ? 'Escritor Literário IA' : 'Motor Literário Local',
+        agenteId: 'editor_literario',
+        alvo: 'cronica',
+        resumoMudanca: `Atualizou crônica (${selectedId}): ${customInstruction?.trim() || activeTitle}`,
+        conteudoAnterior: prevChronicle,
+        conteudoNovo: JSON.stringify(nextChronicle, null, 2),
+        aprovacao: 'pendente',
+      });
+
       onUpdateBible({
         ...bible,
         cronica: nextChronicle,
+        studio: {
+          ...studio,
+          versoes: [snap, ...studio.versoes].slice(0, 40),
+        },
         atualizadoEm: new Date().toISOString(),
       });
       setInstruction('');
+      if (data.modeNotice) {
+        setNotice(data.modeNotice);
+      } else if (data.executionMode === 'local') {
+        setNotice('Crônica escrita pelo Motor Local com snapshot salvo em Memória & Versões.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao gerar a crônica literária.');
     } finally {
@@ -328,6 +354,11 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
           {error}
         </div>
       )}
+      {notice && (
+        <div className="rounded-md border border-[#7DB88E]/40 bg-[#142018] px-4 py-2.5 text-xs text-[#D8F0DF]">
+          {notice}
+        </div>
+      )}
 
       {/* Book Reading Canvas */}
       {activeText ? (
@@ -378,24 +409,34 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
                 : `Este capítulo já está estruturado acima. Clique abaixo para escrever a crônica literária dedicada à comunidade ${activeCommunity?.comunidade} (até 5.000 caracteres).`}
             </p>
           </div>
-          <button
-            type="button"
-            disabled={isGenerating}
-            onClick={() => handleGenerate()}
-            className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-5 py-2.5 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap"
-          >
-            {isGenerating ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Escrevendo à beira da fogueira...
-              </>
-            ) : (
-              <>
-                <PenLine className="h-4 w-4" />
-                Escrever este capítulo (até 5.000 caracteres)
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={() => handleGenerate(undefined, 'local')}
+              className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2.5 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            >
+              {isGenerating ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Escrevendo à beira da fogueira...
+                </>
+              ) : (
+                <>
+                  <PenLine className="h-4 w-4" />
+                  Escrever (Motor Local · 0s)
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={() => handleGenerate(undefined, 'hibrido')}
+              className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            >
+              Escrever com IA (Opcional)
+            </button>
+          </div>
         </div>
       )}
 
@@ -403,7 +444,7 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          handleGenerate(instruction);
+          handleGenerate(instruction, 'local');
         }}
         className="rounded-lg border border-white/10 bg-[#161619] p-5 sm:p-6 space-y-4"
       >
@@ -434,18 +475,24 @@ export function ChroniclePanel({ bible, onUpdateBible }: ChroniclePanelProps) {
           <button
             type="submit"
             disabled={isGenerating}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#D4A14B] px-5 py-2.5 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2.5 text-xs font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
           >
             {isGenerating ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Escrevendo...
               </>
-            ) : activeText ? (
-              'Reescrever capítulo'
             ) : (
-              'Gerar capítulo'
+              'Motor Local (0s)'
             )}
+          </button>
+          <button
+            type="button"
+            disabled={isGenerating}
+            onClick={() => handleGenerate(instruction, 'hibrido')}
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {activeText ? 'Reescrever com IA (Opcional)' : 'Gerar com IA (Opcional)'}
           </button>
         </div>
       </form>

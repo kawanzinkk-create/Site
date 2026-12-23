@@ -15,8 +15,8 @@ import {
   recordApiCall,
   searchFranchiseDocuments,
   setCachedResult,
-  withRetry,
 } from './studioStore.ts';
+import { chamarGeminiPelaPortaria } from './agentes/gemini.ts';
 import {
   buildFranchiseExportPackage,
   parseAndValidateFranchiseImport,
@@ -793,15 +793,13 @@ export async function runLiveAgentChallenges(
 
   async function askText(system: string, prompt: string, useSearch = false): Promise<{ text: string; sources: number; ms: number; tokens: number }> {
     const t0 = Date.now();
-    const res = await withRetry(() =>
-      deps.ai.interactions.create({
-        model: deps.modelId,
-        input: prompt,
-        system_instruction: useSearch ? undefined : system,
-        tools: useSearch ? [{ type: 'google_search' }] : undefined,
-        store: false,
-      })
-    );
+    const res = await chamarGeminiPelaPortaria(deps.ai, {
+      model: deps.modelId,
+      input: prompt,
+      system_instruction: useSearch ? undefined : system,
+      tools: useSearch ? [{ type: 'google_search' }] : undefined,
+      store: false,
+    });
     let sources = 0;
     for (const step of res.steps ?? []) {
       if (step.type === 'model_output') {
@@ -1142,15 +1140,13 @@ ESTADO ATUAL DO AMBIENTE (VERIFICADO EM TEMPO DE EXECUÇÃO):
 
 Entregue o relatório final em JSON seguindo o schema exato. Diferencie rigorosamente: aprovadas, reprovadas, parciais e bloqueadas por dependências externas. Nunca declare o Cânone 100% completo enquanto existirem itens parciais ou dependências externas pendentes.`;
 
-  const res = await withRetry(() =>
-    deps.ai.interactions.create({
-      model: deps.modelId,
-      input,
-      system_instruction: AGENTS_BY_ID.auditor_independente.systemInstruction,
-      store: false,
-      response_format: { type: 'text', mime_type: 'application/json', schema },
-    })
-  );
+  const res = await chamarGeminiPelaPortaria(deps.ai, {
+    model: deps.modelId,
+    input,
+    system_instruction: AGENTS_BY_ID.auditor_independente.systemInstruction,
+    store: false,
+    response_format: { type: 'text', mime_type: 'application/json', schema },
+  });
 
   const parsed = deps.safeParseJson<Omit<IndependentFinalAudit, 'geradoEm' | 'versao'>>(res.output_text);
   recordApiCall({ agentKey: 'auditor_independente', tokens: estimateTokens(input, res.output_text || '') });

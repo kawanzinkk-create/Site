@@ -215,6 +215,70 @@ export function HomeView({
         </div>
       </section>
 
+      {/* B2. Por onde começar (guia rápido em 3 passos) */}
+      <section aria-labelledby="por-onde-comecar-heading" className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2
+              id="por-onde-comecar-heading"
+              className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4A14B]"
+            >
+              Por onde começar
+            </h2>
+            <p className="text-sm text-[#D8D4CB] mt-1">
+              Siga estes 3 passos em ordem — cada botão já abre direto a aba certa.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              step: 'Passo 1',
+              title: 'Ler e ajustar a história',
+              why: 'Confira as regras do mundo, personagens e os 6 episódios antes de gerar qualquer vídeo.',
+              cta: 'Abrir Regras & Dossiê',
+              onClick: () => (featured ? onOpenProject(featured.id, 'canon') : onNewFranchise()),
+            },
+            {
+              step: 'Passo 2',
+              title: 'Copiar roteiro Kling AI (Ep. 01 · 3 min)',
+              why: 'Pegue os 50 planos 2D prontos (180s) com estilo travado, prompt negativo e cortes sincronizados.',
+              cta: 'Abrir Sala de Roteiristas',
+              onClick: () => (featured ? onOpenProject(featured.id, 'sala') : onNewFranchise()),
+            },
+            {
+              step: 'Passo 3',
+              title: 'Blindar incoerências & ver Trailer 9:16',
+              why: 'Varra o roteiro inteiro no Depto. da Incoerência, revise Cabelos/Trajes/Elenco (16+) e assista ao trailer no site.',
+              cta: 'Abrir Depto. da Incoerência',
+              onClick: () => (featured ? onOpenProject(featured.id, 'incoerencia') : onNewFranchise()),
+            },
+          ].map((item) => (
+            <button
+              key={item.step}
+              type="button"
+              onClick={item.onClick}
+              className="group flex flex-col justify-between gap-4 rounded-lg border border-white/10 bg-[#161619] p-5 text-left transition-colors hover:border-[#D4A14B]/60 hover:bg-[#1C1C20] cursor-pointer"
+            >
+              <div className="space-y-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D4A14B]">
+                  {item.step}
+                </span>
+                <h3 className="font-display text-lg font-semibold text-[#F4F1EA]">
+                  {item.title}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#9C9A93]">{item.why}</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D4A14B] group-hover:text-[#E1B262]">
+                <span>{item.cta}</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* C. Visão geral operacional (100% dados reais) */}
       <section aria-labelledby="visao-operacional-heading" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">

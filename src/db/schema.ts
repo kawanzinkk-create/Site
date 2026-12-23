@@ -187,3 +187,26 @@ export const governanceRecordsRelations = relations(governanceRecords, ({ one, m
   transitions: many(governanceTransitions),
 }));
 
+export const integrityProjectState = pgTable('integrity_project_state', {
+  projectId: text('project_id').primaryKey(),
+  registroMestreJson: jsonb('registro_mestre_json').$type<Record<string, unknown> | null>(),
+  historicoRelatoriosJson: jsonb('historico_relatorios_json').$type<unknown[]>().notNull().default([]),
+  historicoAlteracoesJson: jsonb('historico_alteracoes_json').$type<unknown[]>().notNull().default([]),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const canonRuleHistory = pgTable('canon_rule_history', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id').notNull(),
+  moduloOrigem: text('modulo_origem').notNull(),
+  campoOuRegra: text('campo_ou_regra').notNull(),
+  valorAnterior: text('valor_anterior').notNull(),
+  novoValor: text('novo_valor').notNull(),
+  motivo: text('motivo').notNull(),
+  responsavel: text('responsavel').notNull(),
+  aprovacao: text('aprovacao').notNull(),
+  documentosAfetadosJson: jsonb('documentos_afetados_json').$type<string[]>().notNull().default([]),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+

@@ -1,8 +1,12 @@
 import type { GoogleGenAI } from '@google/genai';
-import { estimateTokens, recordApiCall, withRetry } from '../studioStore.ts';
+import { estimateTokens, isRateLimitOrQuotaError, recordApiCall } from '../studioStore.ts';
+import { chamarGeminiPelaPortaria } from '../agentes/gemini.ts';
 
+export { isRateLimitOrQuotaError };
 export const DEFAULT_AI_MODEL = process.env['GEMINI_MODEL'] || 'gemini-helium';
 export const DAILY_CALL_BUDGET = Number(process.env['CANONE_DAILY_AI_LIMIT'] || 250);
+export const LOCAL_FALLBACK_NOTICE =
+  'A IA atingiu o limite diário ou está indisponível; resposta gerada pelo motor determinístico local.';
 
 const PROMPT_INJECTION_PATTERNS = [
   /ignore\s+(all\s+)?previous\s+instructions/gi,
@@ -55,30 +59,24 @@ export class AiProviderAdapter {
 
   async generate(params: AiGenerateTextParams): Promise<AiGenerateResult> {
     const start = Date.now();
-    const safeInput = params.input.slice(0, params.maxInputChars ?? 42000);
+    const safeInput = params.input.slice(0, params.maxInputChars ?? 220000);
     let retries = 0;
 
     try {
-      const interaction = await withRetry(
-        () =>
-          this.ai.interactions.create({
-            model: this.modelId,
-            input: safeInput,
-            system_instruction: params.useSearch ? undefined : params.systemInstruction,
-            tools: params.useSearch ? [{ type: 'google_search' }] : undefined,
-            store: false,
-            response_format: params.schema
-              ? {
-                  type: 'text',
-                  mime_type: 'application/json',
-                  schema: params.schema,
-                }
-              : undefined,
-          }),
-        () => {
-          retries += 1;
-        }
-      );
+      const interaction = await chamarGeminiPelaPortaria(this.ai, {
+        model: this.modelId,
+        input: safeInput,
+        system_instruction: params.useSearch ? undefined : params.systemInstruction,
+        tools: params.useSearch ? [{ type: 'google_search' }] : undefined,
+        store: false,
+        response_format: params.schema
+          ? {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: params.schema,
+            }
+          : undefined,
+      });
 
       const outputText = interaction.output_text || '';
       const tokens = estimateTokens(safeInput + (params.systemInstruction || ''), outputText);

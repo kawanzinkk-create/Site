@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Cloud,
   CloudOff,
   Download,
   FileJson,
+  FileText,
   FolderKanban,
   Loader2,
   LogIn,
@@ -98,6 +99,9 @@ export function SettingsDrawer({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onClose]);
 
+  const [downloadingReport, setDownloadingReport] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+
   if (!open) return null;
 
   const statusMeta = SAVE_LABELS[saveStatus];
@@ -112,6 +116,33 @@ export function SettingsDrawer({
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-');
     downloadMarkdownFile(`${slug}-biblia-canone.md`, bibleToMarkdown(activeBible));
+  };
+
+  const handleDownloadFullReport = async () => {
+    setDownloadingReport(true);
+    setReportError(null);
+    try {
+      const response = await fetch('/download/RELATORIO_COMPLETO_SITE.md');
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error || `Falha HTTP ${response.status} ao baixar o relatório.`);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'RELATORIO_COMPLETO_SITE.md';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      setReportError(
+        error instanceof Error ? error.message : 'Não foi possível baixar o relatório completo.'
+      );
+    } finally {
+      setDownloadingReport(false);
+    }
   };
 
   return (
@@ -299,6 +330,27 @@ export function SettingsDrawer({
                 </span>
                 <span className="font-mono text-[10px] text-[#9C9A93]">Leitura</span>
               </button>
+              <button
+                type="button"
+                onClick={handleDownloadFullReport}
+                disabled={downloadingReport}
+                className="inline-flex min-h-[44px] items-center justify-between rounded-md border border-[#D4A14B]/40 bg-[#D4A14B]/10 px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:bg-[#D4A14B]/15 cursor-pointer disabled:opacity-50"
+              >
+                <span className="inline-flex items-center gap-2">
+                  {downloadingReport ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#D4A14B]" />
+                  ) : (
+                    <FileText className="h-4 w-4 text-[#D4A14B]" />
+                  )}
+                  Baixar Relatório Completo (.md)
+                </span>
+                <span className="font-mono text-[10px] text-[#D4A14B]">Sistema</span>
+              </button>
+              {reportError && (
+                <p role="alert" className="text-xs text-[#E07A6B]">
+                  {reportError}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => {

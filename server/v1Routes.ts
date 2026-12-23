@@ -23,9 +23,16 @@ import {
   UpdateLocksSchema,
 } from './schemas/contracts.ts';
 import { registerGovernanceRoutes } from './governanceRoutes.ts';
+import { registerIntegrityRoutes } from './integrityRoutes.ts';
+import { registerDepartmentRoutes } from './departmentRoutes.ts';
+import { registerLiveCycleRoutes } from './liveCycleRoutes.ts';
+import type { GoogleGenAI } from '@google/genai';
 
-export function registerV1Routes(app: Express): void {
+export function registerV1Routes(app: Express, deps?: { ai?: GoogleGenAI; modelId?: string }): void {
   registerGovernanceRoutes(app);
+  registerIntegrityRoutes(app, deps);
+  registerDepartmentRoutes(app, deps);
+  registerLiveCycleRoutes(app);
   // 1. Verify current Firebase session and sync PostgreSQL user record
   app.get('/api/v1/auth/me', requireAuth, async (req: AuthRequest, res) => {
     try {

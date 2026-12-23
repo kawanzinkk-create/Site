@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, Loader2, Lock, Unlock } from 'lucide-react';
 import type { FranchiseBible, VisualConsistencyReport, VisualReferenceLock } from '../types';
-import { ensureStudioState } from '../utils/studioVersioning';
+import { createSnapshot, ensureStudioState } from '../utils/studioVersioning';
 import { GovernanceBadge } from './GovernanceBadge';
 
 interface VisualLabPanelProps {
@@ -30,6 +30,7 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
   const [briefing, setBriefing] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const toggleLock = (lock: VisualReferenceLock) => {
@@ -63,11 +64,15 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
     });
   };
 
-  const handleGenerateSpec = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGenerateSpec = async (
+    e?: React.FormEvent,
+    execMode: 'local' | 'hibrido' = 'local'
+  ) => {
+    e?.preventDefault();
     if (briefing.trim().length < 8 || isLoading) return;
     setIsLoading(true);
     setError(null);
+    setNotice(null);
     try {
       const refLock = studio.referenciasVisuais.find((r) => r.personagem === personagemAlvo);
       const res = await fetch('/api/studio/visual-consistency', {
@@ -79,6 +84,7 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
           personagemAlvo,
           briefing: briefing.trim(),
           referenceLock: refLock,
+          mode: execMode,
         }),
       });
       const data = await res.json();
@@ -93,11 +99,88 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
         atualizadoEm: new Date().toISOString(),
       });
       setBriefing('');
+      if (data.modeNotice) {
+        setNotice(data.modeNotice);
+      } else if (data.executionMode === 'local') {
+        setNotice(`Ficha visual "${tipoPeca}" validada pelo Motor Local (0s).`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro no Laboratório Visual.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleApplyToLockedPrompt = (rep: VisualConsistencyReport) => {
+    setError(null);
+    setNotice(null);
+    const govPrompts = studio.governanca?.records.find((r) => r.targetId === 'pilar:prompts');
+    if (
+      studio.travas.includes('prompts') ||
+      govPrompts?.state === 'APROVADO' ||
+      govPrompts?.state === 'EM_REVISAO'
+    ) {
+      setError(
+        govPrompts
+          ? `07. Prompts protegido no estado ${govPrompts.state}. Abra nova versão em Rascunho em Memória & Versões.`
+          : '07. Prompts está travado em Memória & Versões. Destrave para aplicar.'
+      );
+      return;
+    }
+
+    const prevContent = JSON.stringify(bible.prompts, null, 2);
+    const targetIsSuit = /figurino|traje|armadura/i.test(rep.tipoPeca);
+    const targetIsScene = /arquitetura|cenário|cenario|storyboard/i.test(rep.tipoPeca);
+    const targetIdx = bible.prompts.findIndex((p) => {
+      if (targetIsSuit) return /traje|figurino/i.test(p.id + p.titulo);
+      if (targetIsScene) return /cenario|cenário|cena|video|vídeo/i.test(p.id + p.titulo);
+      return /personagem|visual|imagem/i.test(p.id + p.titulo);
+    });
+    const idxToUpdate = targetIdx >= 0 ? targetIdx : 0;
+    const blockHeader = `[LAB VISUAL · ${rep.personagemAlvo} · ${rep.tipoPeca}]`;
+    const nextPrompts =
+      bible.prompts.length > 0
+        ? bible.prompts.map((p, i) =>
+            i === idxToUpdate
+              ? {
+                  ...p,
+                  promptCompleto: `${p.promptCompleto.trim()}\n\n${blockHeader}\n${rep.promptMestreTravado}`,
+                }
+              : p
+          )
+        : [
+            {
+              id: 'traje' as const,
+              titulo: `${rep.tipoPeca} — ${rep.personagemAlvo}`,
+              ferramentaIdeal: 'Geração 2D / Kling AI',
+              objetivo: rep.descricaoGerada,
+              promptCompleto: `${blockHeader}\n${rep.promptMestreTravado}`,
+              errosBloqueados: rep.alertasDeDrift.join(' | ') || 'Drift visual bloqueado.',
+            },
+          ];
+
+    const snap = createSnapshot({
+      autor: 'Laboratório Visual',
+      agenteId: 'diretor_arte',
+      alvo: 'prompts',
+      resumoMudanca: `Aplicou prompt travado de ${rep.personagemAlvo} (${rep.tipoPeca}) em 07. Prompts`,
+      conteudoAnterior: prevContent,
+      conteudoNovo: JSON.stringify(nextPrompts, null, 2),
+      aprovacao: 'pendente',
+    });
+
+    onUpdateBible({
+      ...bible,
+      prompts: nextPrompts,
+      studio: {
+        ...studio,
+        versoes: [snap, ...studio.versoes].slice(0, 40),
+      },
+      atualizadoEm: new Date().toISOString(),
+    });
+    setNotice(
+      `Prompt travado de "${rep.personagemAlvo}" aplicado direto em 07. Prompts (${nextPrompts[idxToUpdate]?.titulo || 'Master'}) com snapshot salvo.`
+    );
   };
 
   const copyPrompt = (id: string, text: string) => {
@@ -197,9 +280,9 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
                   <span className="text-sm font-semibold text-[#F4F1EA]">{lock.personagem}</span>
                   {govVis && <GovernanceBadge state={govVis.state} compact />}
                   <div className="flex items-center gap-1">
-                    {lock.paletaHex.slice(0, 3).map((hex) => (
+                    {lock.paletaHex.slice(0, 3).map((hex, idx) => (
                       <span
-                        key={hex}
+                        key={`${hex}-${idx}`}
                         className="inline-block h-3 w-3 rounded-sm border border-white/20"
                         style={{ backgroundColor: hex }}
                         title={hex}
@@ -273,7 +356,7 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
 
       {/* Consistency Check & Locked Prompt Generator */}
       <form
-        onSubmit={handleGenerateSpec}
+        onSubmit={(e) => handleGenerateSpec(e, 'local')}
         className="rounded-lg border border-white/10 bg-[#161619] p-6 space-y-4"
       >
         <h3 className="text-sm font-semibold text-[#F4F1EA]">
@@ -312,21 +395,32 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
           placeholder="Ex: Turnaround do Casaco Estágio II sob chuva fria, mantendo costura de cobre fosco e expressão contida..."
           className="w-full rounded-md border border-white/15 bg-[#0E0E10] px-4 py-2.5 text-sm text-[#F4F1EA]"
         />
-        <button
-          type="submit"
-          disabled={isLoading || briefing.trim().length < 8}
-          className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-5 py-2.5 text-xs font-semibold text-[#0E0E10] hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Validando direção de arte...
-            </>
-          ) : (
-            'Gerar especificação e prompt travado'
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            disabled={isLoading || briefing.trim().length < 8}
+            className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2.5 text-xs font-semibold text-[#0E0E10] hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Validando direção de arte...
+              </>
+            ) : (
+              'Gerar Ficha (Motor Local · 0s)'
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleGenerateSpec(undefined, 'hibrido')}
+            disabled={isLoading || briefing.trim().length < 8}
+            className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer"
+          >
+            Gerar com IA (Opcional)
+          </button>
+        </div>
         {error && <p className="text-xs text-[#E07A6B]">{error}</p>}
+        {notice && <p className="text-xs text-[#7DB88E]">{notice}</p>}
       </form>
 
       {/* Generated visual reports */}
@@ -343,14 +437,24 @@ export function VisualLabPanel({ bible, onUpdateBible }: VisualLabPanelProps) {
                   Alinhamento: {rep.alinhamentoComReferencia}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => copyPrompt(rep.id, rep.promptMestreTravado)}
-                className="inline-flex items-center gap-1.5 rounded bg-[#F4F1EA] px-3 py-1.5 font-semibold text-[#0E0E10] hover:bg-[#D4A14B] cursor-pointer"
-              >
-                {copiedId === rep.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copiedId === rep.id ? 'Copiado' : 'Copiar prompt travado'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleApplyToLockedPrompt(rep)}
+                  className="inline-flex items-center gap-1.5 rounded border border-[#7DB88E]/50 bg-[#7DB88E]/10 px-3 py-1.5 font-medium text-[#7DB88E] hover:bg-[#7DB88E]/20 cursor-pointer"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Aplicar no Prompt Travado
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyPrompt(rep.id, rep.promptMestreTravado)}
+                  className="inline-flex items-center gap-1.5 rounded bg-[#F4F1EA] px-3 py-1.5 font-semibold text-[#0E0E10] hover:bg-[#D4A14B] cursor-pointer"
+                >
+                  {copiedId === rep.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedId === rep.id ? 'Copiado' : 'Copiar prompt travado'}
+                </button>
+              </div>
             </div>
             <p className="text-sm text-[#E4E0D8] leading-relaxed">{rep.descricaoGerada}</p>
             <p className="text-[#D8D4CB]">

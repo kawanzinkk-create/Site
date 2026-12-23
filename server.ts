@@ -1,31 +1,42 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI } from '@google/genai';
+import { chamarGeminiPelaPortaria, criarClienteGemini } from './server/agentes/gemini.ts';
 import { registerStudioRoutes } from './server/studioRoutes.ts';
 import { registerV1Routes } from './server/v1Routes.ts';
 import { optionalAuth, type AuthRequest } from './src/middleware/auth.ts';
 import { getUserByUid } from './src/db/users.ts';
 import { getAuthoritativeLockedPillars } from './src/db/projectsRepo.ts';
 import { getAuthoritativeGovernanceProtectedTargets } from './src/db/governanceRepo.ts';
-import { DEFAULT_AI_MODEL, wrapUntrustedContent } from './server/providers/aiProvider.ts';
+import {
+  DEFAULT_AI_MODEL,
+  isRateLimitOrQuotaError,
+  LOCAL_FALLBACK_NOTICE,
+  wrapUntrustedContent,
+} from './server/providers/aiProvider.ts';
+import {
+  applyLocalAuditFix,
+  buildLocalBibleFromSeed,
+  buildLocalChronicle,
+  buildLocalEpisodeScript,
+  refineLocalPillar,
+  runLocalAuditorReport,
+} from './server/services/localEngines.ts';
 import {
   ApplyAuditFixContractSchema,
   buildApiErrorBody,
   RefinePillarContractSchema,
 } from './server/schemas/contracts.ts';
-import type { FranchiseBible } from './src/types.ts';
+import type { AuditFinding, FranchiseBible } from './src/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+const ai = criarClienteGemini(process.env.GEMINI_API_KEY);
 
 const MODEL_ID = DEFAULT_AI_MODEL;
 
@@ -410,18 +421,53 @@ app.get('/download/FRENTE_01_AUDITORIA_ARQUITETURA.md', (_req, res) => {
   res.download(reportPath, 'FRENTE_01_AUDITORIA_ARQUITETURA.md');
 });
 
-registerV1Routes(app);
+// Downloadable full site report (fixed read-only path, zero user path input)
+app.get('/download/RELATORIO_COMPLETO_SITE.md', (_req, res) => {
+  const reportPath = path.resolve(__dirname, 'docs', 'RELATORIO_COMPLETO_SITE.md');
+  if (!fs.existsSync(reportPath)) {
+    res.status(404).json({ error: 'Relatório completo ainda não encontrado no servidor.' });
+    return;
+  }
+  res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+  res.download(reportPath, 'RELATORIO_COMPLETO_SITE.md');
+});
+
+registerV1Routes(app, { ai, modelId: MODEL_ID });
 
 // 1. Expand a short seed into a full Showrunner Franchise Bible
 app.post('/api/generate-bible', async (req, res) => {
+  const { seed, tom, focoComercial, ritmoTikTok, executionMode } = req.body ?? {};
+
+  if (!seed || typeof seed !== 'string' || seed.trim().length < 5) {
+    res.status(400).json({ error: 'Escreva pelo menos uma frase curta com a sua ideia inicial.' });
+    return;
+  }
+
+  const respondLocal = (notice: string) => {
+    const parsed = buildLocalBibleFromSeed({ seed, tom, focoComercial, ritmoTikTok });
+    const now = new Date().toISOString();
+    res.json({
+      executionMode: 'local',
+      modeNotice: notice,
+      bible: {
+        id: `franquia-${Date.now()}`,
+        criadoEm: now,
+        atualizadoEm: now,
+        sementeOriginal: seed.trim(),
+        tom: tom || 'fantasia-epica',
+        focoComercial: focoComercial || 'colecionaveis',
+        ritmoTikTok: ritmoTikTok || 'gancho-cliffhanger',
+        ...parsed,
+      },
+    });
+  };
+
+  if (executionMode === 'local' || !process.env.GEMINI_API_KEY) {
+    respondLocal(executionMode === 'local' ? 'Bíblia estruturada pelo motor determinístico local.' : LOCAL_FALLBACK_NOTICE);
+    return;
+  }
+
   try {
-    const { seed, tom, focoComercial, ritmoTikTok } = req.body ?? {};
-
-    if (!seed || typeof seed !== 'string' || seed.trim().length < 5) {
-      res.status(400).json({ error: 'Escreva pelo menos uma frase curta com a sua ideia inicial.' });
-      return;
-    }
-
     const promptInput = `Semente bruta enviada pelo criador:
 "${seed.trim()}"
 
@@ -440,7 +486,7 @@ Atenção:
 - Crie exatamente 4 prompts mestres em "prompts" com os ids exatos: "roteiro", "personagem", "video", "traje".
 - Crie de 8 a 10 itens em "pontosCegosPreenchidos" mostrando explicitamente o que o criador disse vs o que você completou.`;
 
-    const interaction = await ai.interactions.create({
+    const interaction = await chamarGeminiPelaPortaria(ai, {
       model: MODEL_ID,
       input: promptInput,
       system_instruction: SHOWRUNNER_SYSTEM_INSTRUCTION,
@@ -456,6 +502,7 @@ Atenção:
     const now = new Date().toISOString();
 
     res.json({
+      executionMode: 'ai',
       bible: {
         id: `franquia-${Date.now()}`,
         criadoEm: now,
@@ -468,6 +515,10 @@ Atenção:
       },
     });
   } catch (error) {
+    if (isRateLimitOrQuotaError(error)) {
+      respondLocal(LOCAL_FALLBACK_NOTICE);
+      return;
+    }
     const formatted = formatApiError(error);
     res.status(formatted.status).json({ error: formatted.message });
   }
@@ -527,6 +578,25 @@ app.post('/api/refine-pillar', aiRateLimit, optionalAuth, async (req: AuthReques
     }
 
     const fullBible = bible as unknown as FranchiseBible;
+    const reqExecutionMode = (req.body as { executionMode?: string } | undefined)?.executionMode;
+    if (reqExecutionMode === 'local' || !process.env.GEMINI_API_KEY) {
+      const updatedValue = refineLocalPillar({
+        bible: fullBible,
+        pillar: target.label,
+        instruction: instruction.trim(),
+      });
+      res.json({
+        pillar: target.label,
+        data: updatedValue,
+        executionMode: 'local',
+        modeNotice:
+          reqExecutionMode === 'local'
+            ? 'Refinamento aplicado pelo motor determinístico local.'
+            : LOCAL_FALLBACK_NOTICE,
+      });
+      return;
+    }
+
     const contextSummary = JSON.stringify({
       tituloDaFranquia: fullBible.tituloDaFranquia,
       logline: fullBible.logline,
@@ -557,20 +627,38 @@ ${wrapUntrustedContent('instrucao_refinamento', instruction.trim(), 4000)}
 
 Reescreva o capítulo "${target.label}" aplicando o ajuste com profundidade de cinema, mantendo total coerência com os personagens, cores, regras de mundo e tom da franquia acima. Retorne APENAS o JSON do capítulo "${target.label}".`;
 
-    const interaction = await ai.interactions.create({
-      model: MODEL_ID,
-      input: promptInput,
-      system_instruction: SHOWRUNNER_SYSTEM_INSTRUCTION,
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: target.schema,
-      },
-    });
+    try {
+      const interaction = await chamarGeminiPelaPortaria(ai, {
+        model: MODEL_ID,
+        input: promptInput,
+        system_instruction: SHOWRUNNER_SYSTEM_INSTRUCTION,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: target.schema,
+        },
+      });
 
-    const updatedValue = safeParseJson<unknown>(interaction.output_text);
-    res.json({ pillar: target.label, data: updatedValue });
+      const updatedValue = safeParseJson<unknown>(interaction.output_text);
+      res.json({ pillar: target.label, data: updatedValue, executionMode: 'ai' });
+    } catch (aiError) {
+      if (isRateLimitOrQuotaError(aiError)) {
+        const updatedValue = refineLocalPillar({
+          bible: fullBible,
+          pillar: target.label,
+          instruction: instruction.trim(),
+        });
+        res.json({
+          pillar: target.label,
+          data: updatedValue,
+          executionMode: 'local',
+          modeNotice: LOCAL_FALLBACK_NOTICE,
+        });
+        return;
+      }
+      throw aiError;
+    }
   } catch (error) {
     const formatted = formatApiError(error);
     res.status(formatted.status).json({ error: formatted.message });
@@ -616,6 +704,24 @@ app.post('/api/generate-episode-script', optionalAuth, async (req: AuthRequest, 
       return;
     }
 
+    const reqExecutionMode = (req.body as { executionMode?: string } | undefined)?.executionMode;
+    if (reqExecutionMode === 'local' || !process.env.GEMINI_API_KEY) {
+      const beats = buildLocalEpisodeScript({
+        bible: bible as FranchiseBible,
+        episodeNumber: Number(episodeNumber),
+      });
+      res.json({
+        episodeNumber: Number(episodeNumber),
+        beats,
+        executionMode: 'local',
+        modeNotice:
+          reqExecutionMode === 'local'
+            ? 'Roteiro decupado pelo motor determinístico local.'
+            : LOCAL_FALLBACK_NOTICE,
+      });
+      return;
+    }
+
     const scriptSchema = {
       type: 'array',
       items: {
@@ -649,20 +755,37 @@ Episódio ${ep.numero}: "${ep.titulo}" (${ep.duracaoEstimada})
 Gere de 7 a 9 cortes/batidas decupados segundo a segundo para vídeo vertical 9:16 no TikTok (de 00:00 até o final).
 Cada corte deve especificar tempo exato, enquadramento/movimento de lente, ação + cor dominante em tela, SFX/trilha e a fala ou narração pronta para gravar.`;
 
-    const interaction = await ai.interactions.create({
-      model: MODEL_ID,
-      input: promptInput,
-      system_instruction: SHOWRUNNER_SYSTEM_INSTRUCTION,
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: scriptSchema,
-      },
-    });
+    try {
+      const interaction = await chamarGeminiPelaPortaria(ai, {
+        model: MODEL_ID,
+        input: promptInput,
+        system_instruction: SHOWRUNNER_SYSTEM_INSTRUCTION,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: scriptSchema,
+        },
+      });
 
-    const beats = safeParseJson<unknown[]>(interaction.output_text);
-    res.json({ episodeNumber: Number(episodeNumber), beats });
+      const beats = safeParseJson<unknown[]>(interaction.output_text);
+      res.json({ episodeNumber: Number(episodeNumber), beats, executionMode: 'ai' });
+    } catch (aiError) {
+      if (isRateLimitOrQuotaError(aiError)) {
+        const beats = buildLocalEpisodeScript({
+          bible: bible as FranchiseBible,
+          episodeNumber: Number(episodeNumber),
+        });
+        res.json({
+          episodeNumber: Number(episodeNumber),
+          beats,
+          executionMode: 'local',
+          modeNotice: LOCAL_FALLBACK_NOTICE,
+        });
+        return;
+      }
+      throw aiError;
+    }
   } catch (error) {
     const formatted = formatApiError(error);
     res.status(formatted.status).json({ error: formatted.message });
@@ -733,6 +856,25 @@ app.post('/api/generate-chronicle', optionalAuth, async (req: AuthRequest, res) 
       return;
     }
 
+    const reqExecutionMode = (req.body as { executionMode?: string } | undefined)?.executionMode;
+    if (reqExecutionMode === 'local' || !process.env.GEMINI_API_KEY) {
+      const localChron = buildLocalChronicle({
+        bible: bible as FranchiseBible,
+        chapterId: isGeneral ? 'geral' : String(chapterId),
+        communityMeta,
+        instruction: typeof instruction === 'string' ? instruction : undefined,
+      });
+      res.json({
+        ...localChron,
+        executionMode: 'local',
+        modeNotice:
+          reqExecutionMode === 'local'
+            ? 'Crônica estruturada pelo motor determinístico local.'
+            : LOCAL_FALLBACK_NOTICE,
+      });
+      return;
+    }
+
     const chronicleSchema = {
       type: 'object',
       properties: {
@@ -784,31 +926,50 @@ Entregue em JSON com:
 - "epigrafe": uma única frase curta de abertura para ficar abaixo do título.
 - "texto": a crônica completa em prosa literária (entre 3.800 e 4.750 caracteres, estritamente <= 5.000 caracteres).`;
 
-    const interaction = await ai.interactions.create({
-      model: MODEL_ID,
-      input: promptInput,
-      system_instruction: chronicleSystemInstruction,
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: chronicleSchema,
-      },
-    });
+    try {
+      const interaction = await chamarGeminiPelaPortaria(ai, {
+        model: MODEL_ID,
+        input: promptInput,
+        system_instruction: chronicleSystemInstruction,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: chronicleSchema,
+        },
+      });
 
-    const parsed = safeParseJson<{ titulo: string; epigrafe: string; texto: string }>(
-      interaction.output_text
-    );
-    const safeText = clampToMaxChars(parsed.texto || '', maxChars);
+      const parsed = safeParseJson<{ titulo: string; epigrafe: string; texto: string }>(
+        interaction.output_text
+      );
+      const safeText = clampToMaxChars(parsed.texto || '', maxChars);
 
-    res.json({
-      chapterId: isGeneral ? 'geral' : chapterId,
-      titulo: (parsed.titulo || '').trim(),
-      epigrafe: (parsed.epigrafe || '').trim(),
-      texto: safeText,
-      charCount: safeText.length,
-      atualizadoEm: new Date().toISOString(),
-    });
+      res.json({
+        executionMode: 'ai',
+        chapterId: isGeneral ? 'geral' : chapterId,
+        titulo: (parsed.titulo || '').trim(),
+        epigrafe: (parsed.epigrafe || '').trim(),
+        texto: safeText,
+        charCount: safeText.length,
+        atualizadoEm: new Date().toISOString(),
+      });
+    } catch (aiError) {
+      if (isRateLimitOrQuotaError(aiError)) {
+        const localChron = buildLocalChronicle({
+          bible: bible as FranchiseBible,
+          chapterId: isGeneral ? 'geral' : String(chapterId),
+          communityMeta,
+          instruction: typeof instruction === 'string' ? instruction : undefined,
+        });
+        res.json({
+          ...localChron,
+          executionMode: 'local',
+          modeNotice: LOCAL_FALLBACK_NOTICE,
+        });
+        return;
+      }
+      throw aiError;
+    }
   } catch (error) {
     const formatted = formatApiError(error);
     res.status(formatted.status).json({ error: formatted.message });
@@ -940,63 +1101,100 @@ ${selectedFocuses.map((f) => `- ${focusLabels[f] || f}`).join('\n')}
 
 Faça agora uma auditoria rigorosa, retornando entre 6 e 14 achados realmente úteis e concretos em JSON.`;
 
-    const interaction = await ai.interactions.create({
-      model: MODEL_ID,
-      input: promptInput,
-      system_instruction: auditorSystemInstruction,
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: auditSchema,
-      },
-    });
+    const reqExecutionMode = (req.body as { executionMode?: string } | undefined)?.executionMode;
+    const respondLocalAudit = (notice: string) => {
+      const localReport = runLocalAuditorReport({
+        mode: mode === 'externo' ? 'externo' : 'franquia',
+        bible: bible as FranchiseBible | undefined,
+        externalText: typeof externalText === 'string' ? externalText : undefined,
+        focuses: selectedFocuses,
+      });
+      res.json({
+        executionMode: 'local',
+        modeNotice: notice,
+        report: {
+          geradoEm: new Date().toISOString(),
+          modo: mode === 'externo' ? 'externo' : 'franquia',
+          ...localReport,
+        },
+      });
+    };
 
-    const parsed = safeParseJson<{
-      resumoExecutivo: string;
-      diagnosticoLinguagem: string;
-      pontosFortes: string[];
-      achados: Array<Record<string, unknown>>;
-    }>(interaction.output_text);
+    if (reqExecutionMode === 'local' || !process.env.GEMINI_API_KEY) {
+      respondLocalAudit(
+        reqExecutionMode === 'local'
+          ? 'Auditoria executada pelo motor determinístico local.'
+          : LOCAL_FALLBACK_NOTICE
+      );
+      return;
+    }
 
-    const normalizedAchados = (parsed.achados || []).map((item, idx) => ({
-      id: String(item.id || `achado-${Date.now()}-${idx}`),
-      gravidade:
-        item.gravidade === 'critico' || item.gravidade === 'medio' || item.gravidade === 'linguagem'
-          ? item.gravidade
-          : 'medio',
-      categoria:
-        item.categoria === 'contradicao' ||
-        item.categoria === 'furo' ||
-        item.categoria === 'cronologia' ||
-        item.categoria === 'linguagem' ||
-        item.categoria === 'generico'
-          ? item.categoria
-          : 'furo',
-      titulo: String(item.titulo || 'Achado sem título'),
-      ondeAparece: String(item.ondeAparece || 'Texto analisado'),
-      trechosEmConflito: Array.isArray(item.trechosEmConflito)
-        ? item.trechosEmConflito.map(String)
-        : [],
-      explicacao: String(item.explicacao || ''),
-      sugestaoCorrecao: String(item.sugestaoCorrecao || ''),
-      alvoCampo:
-        typeof item.alvoCampo === 'string' ? item.alvoCampo : mode === 'externo' ? 'externo' : 'episodios',
-      trechoOriginalExterno:
-        typeof item.trechoOriginalExterno === 'string' ? item.trechoOriginalExterno : '',
-      status: 'aberto',
-    }));
+    try {
+      const interaction = await chamarGeminiPelaPortaria(ai, {
+        model: MODEL_ID,
+        input: promptInput,
+        system_instruction: auditorSystemInstruction,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: auditSchema,
+        },
+      });
 
-    res.json({
-      report: {
-        geradoEm: new Date().toISOString(),
-        modo: mode === 'externo' ? 'externo' : 'franquia',
-        resumoExecutivo: parsed.resumoExecutivo || '',
-        diagnosticoLinguagem: parsed.diagnosticoLinguagem || '',
-        pontosFortes: parsed.pontosFortes || [],
-        achados: normalizedAchados,
-      },
-    });
+      const parsed = safeParseJson<{
+        resumoExecutivo: string;
+        diagnosticoLinguagem: string;
+        pontosFortes: string[];
+        achados: Array<Record<string, unknown>>;
+      }>(interaction.output_text);
+
+      const normalizedAchados = (parsed.achados || []).map((item, idx) => ({
+        id: String(item.id || `achado-${Date.now()}-${idx}`),
+        gravidade:
+          item.gravidade === 'critico' || item.gravidade === 'medio' || item.gravidade === 'linguagem'
+            ? item.gravidade
+            : 'medio',
+        categoria:
+          item.categoria === 'contradicao' ||
+          item.categoria === 'furo' ||
+          item.categoria === 'cronologia' ||
+          item.categoria === 'linguagem' ||
+          item.categoria === 'generico'
+            ? item.categoria
+            : 'furo',
+        titulo: String(item.titulo || 'Achado sem título'),
+        ondeAparece: String(item.ondeAparece || 'Texto analisado'),
+        trechosEmConflito: Array.isArray(item.trechosEmConflito)
+          ? item.trechosEmConflito.map(String)
+          : [],
+        explicacao: String(item.explicacao || ''),
+        sugestaoCorrecao: String(item.sugestaoCorrecao || ''),
+        alvoCampo:
+          typeof item.alvoCampo === 'string' ? item.alvoCampo : mode === 'externo' ? 'externo' : 'episodios',
+        trechoOriginalExterno:
+          typeof item.trechoOriginalExterno === 'string' ? item.trechoOriginalExterno : '',
+        status: 'aberto',
+      }));
+
+      res.json({
+        executionMode: 'ai',
+        report: {
+          geradoEm: new Date().toISOString(),
+          modo: mode === 'externo' ? 'externo' : 'franquia',
+          resumoExecutivo: parsed.resumoExecutivo || '',
+          diagnosticoLinguagem: parsed.diagnosticoLinguagem || '',
+          pontosFortes: parsed.pontosFortes || [],
+          achados: normalizedAchados,
+        },
+      });
+    } catch (aiError) {
+      if (isRateLimitOrQuotaError(aiError)) {
+        respondLocalAudit(LOCAL_FALLBACK_NOTICE);
+        return;
+      }
+      throw aiError;
+    }
   } catch (error) {
     const formatted = formatApiError(error);
     res.status(formatted.status).json({ error: formatted.message });
@@ -1013,9 +1211,27 @@ app.post('/api/apply-audit-fix', aiRateLimit, optionalAuth, async (req: AuthRequ
     }
     const { mode, bible, externalText, finding } = req.body ?? {};
 
+    const reqExecutionMode = (req.body as { executionMode?: string } | undefined)?.executionMode;
     if (mode === 'externo') {
       if (!externalText || typeof externalText !== 'string') {
         res.status(400).json({ error: 'Texto externo ausente.' });
+        return;
+      }
+
+      if (reqExecutionMode === 'local' || !process.env.GEMINI_API_KEY) {
+        const localFix = applyLocalAuditFix({
+          mode: 'externo',
+          externalText,
+          finding: finding as AuditFinding,
+        });
+        res.json({
+          ...localFix,
+          executionMode: 'local',
+          modeNotice:
+            reqExecutionMode === 'local'
+              ? 'Correção aplicada pelo motor determinístico local.'
+              : LOCAL_FALLBACK_NOTICE,
+        });
         return;
       }
 
@@ -1037,21 +1253,42 @@ ${finding.trechoOriginalExterno ? `TRECHO ORIGINAL ALVO: "${finding.trechoOrigin
 TEXTO COMPLETO:
 ${wrapUntrustedContent('texto_externo_correcao', externalText, 30000)}`;
 
-      const interaction = await ai.interactions.create({
-        model: MODEL_ID,
-        input: promptInput,
-        system_instruction:
-          'Você é um editor cirúrgico. Aplique apenas a correção solicitada em pt-BR mantendo todo o restante do texto intacto.',
-        store: false,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: patchSchema,
-        },
-      });
+      try {
+        const interaction = await chamarGeminiPelaPortaria(ai, {
+          model: MODEL_ID,
+          input: promptInput,
+          system_instruction:
+            'Você é um editor cirúrgico. Aplique apenas a correção solicitada em pt-BR mantendo todo o restante do texto intacto.',
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: patchSchema,
+          },
+        });
 
-      const parsed = safeParseJson<{ textoCorrigido: string }>(interaction.output_text);
-      res.json({ mode: 'externo', textoCorrigido: parsed.textoCorrigido || externalText });
+        const parsed = safeParseJson<{ textoCorrigido: string }>(interaction.output_text);
+        res.json({
+          mode: 'externo',
+          textoCorrigido: parsed.textoCorrigido || externalText,
+          executionMode: 'ai',
+        });
+      } catch (aiError) {
+        if (isRateLimitOrQuotaError(aiError)) {
+          const localFix = applyLocalAuditFix({
+            mode: 'externo',
+            externalText,
+            finding: finding as AuditFinding,
+          });
+          res.json({
+            ...localFix,
+            executionMode: 'local',
+            modeNotice: LOCAL_FALLBACK_NOTICE,
+          });
+          return;
+        }
+        throw aiError;
+      }
       return;
     }
 
@@ -1091,6 +1328,22 @@ ${wrapUntrustedContent('texto_externo_correcao', externalText, 30000)}`;
     };
 
     if (pillar === 'cronica' && bible?.cronica?.geral?.texto) {
+      if (reqExecutionMode === 'local' || !process.env.GEMINI_API_KEY) {
+        const localFix = applyLocalAuditFix({
+          mode: 'franquia',
+          bible: bible as FranchiseBible,
+          finding: finding as AuditFinding,
+        });
+        res.json({
+          ...localFix,
+          executionMode: 'local',
+          modeNotice:
+            reqExecutionMode === 'local'
+              ? 'Correção aplicada pelo motor determinístico local.'
+              : LOCAL_FALLBACK_NOTICE,
+        });
+        return;
+      }
       const chronicleSchema = {
         type: 'object',
         properties: {
@@ -1100,37 +1353,55 @@ ${wrapUntrustedContent('texto_externo_correcao', externalText, 30000)}`;
         },
         required: ['titulo', 'epigrafe', 'texto'],
       };
-      const interaction = await ai.interactions.create({
-        model: MODEL_ID,
-        input: `Aplique apenas a correção de auditoria abaixo na crônica geral mantendo a voz poética e <= 5.000 caracteres.
+      try {
+        const interaction = await chamarGeminiPelaPortaria(ai, {
+          model: MODEL_ID,
+          input: `Aplique apenas a correção de auditoria abaixo na crônica geral mantendo a voz poética e <= 5.000 caracteres.
 PROBLEMA: ${finding.titulo}
 CORREÇÃO: ${finding.sugestaoCorrecao}
 CRÔNICA ATUAL:
 ${JSON.stringify(bible.cronica.geral)}`,
-        system_instruction: 'Editor literário cirúrgico em pt-BR. Mantenha <= 5.000 caracteres.',
-        store: false,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: chronicleSchema,
-        },
-      });
-      const parsed = safeParseJson<{ titulo: string; epigrafe: string; texto: string }>(
-        interaction.output_text
-      );
-      res.json({
-        mode: 'franquia',
-        pillar: 'cronica',
-        data: {
-          ...bible.cronica,
-          geral: {
-            titulo: parsed.titulo || bible.cronica.geral.titulo,
-            epigrafe: parsed.epigrafe || bible.cronica.geral.epigrafe,
-            texto: clampToMaxChars(parsed.texto || bible.cronica.geral.texto, 5000),
-            atualizadoEm: new Date().toISOString(),
+          system_instruction: 'Editor literário cirúrgico em pt-BR. Mantenha <= 5.000 caracteres.',
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: chronicleSchema,
           },
-        },
-      });
+        });
+        const parsed = safeParseJson<{ titulo: string; epigrafe: string; texto: string }>(
+          interaction.output_text
+        );
+        res.json({
+          executionMode: 'ai',
+          mode: 'franquia',
+          pillar: 'cronica',
+          data: {
+            ...bible.cronica,
+            geral: {
+              titulo: parsed.titulo || bible.cronica.geral.titulo,
+              epigrafe: parsed.epigrafe || bible.cronica.geral.epigrafe,
+              texto: clampToMaxChars(parsed.texto || bible.cronica.geral.texto, 5000),
+              atualizadoEm: new Date().toISOString(),
+            },
+          },
+        });
+      } catch (aiError) {
+        if (isRateLimitOrQuotaError(aiError)) {
+          const localFix = applyLocalAuditFix({
+            mode: 'franquia',
+            bible: bible as FranchiseBible,
+            finding: finding as AuditFinding,
+          });
+          res.json({
+            ...localFix,
+            executionMode: 'local',
+            modeNotice: LOCAL_FALLBACK_NOTICE,
+          });
+          return;
+        }
+        throw aiError;
+      }
       return;
     }
 
@@ -1140,9 +1411,27 @@ ${JSON.stringify(bible.cronica.geral)}`,
       return;
     }
 
-    const interaction = await ai.interactions.create({
-      model: MODEL_ID,
-      input: `Aplique cirurgicamente APENAS a correção de auditoria abaixo no capítulo "${target.label}" da franquia "${bible.tituloDaFranquia}". Não remova conteúdo bom nem contradiga os outros capítulos.
+    if (reqExecutionMode === 'local' || !process.env.GEMINI_API_KEY) {
+      const localFix = applyLocalAuditFix({
+        mode: 'franquia',
+        bible: bible as FranchiseBible,
+        finding: finding as AuditFinding,
+      });
+      res.json({
+        ...localFix,
+        executionMode: 'local',
+        modeNotice:
+          reqExecutionMode === 'local'
+            ? 'Correção aplicada pelo motor determinístico local.'
+            : LOCAL_FALLBACK_NOTICE,
+      });
+      return;
+    }
+
+    try {
+      const interaction = await chamarGeminiPelaPortaria(ai, {
+        model: MODEL_ID,
+        input: `Aplique cirurgicamente APENAS a correção de auditoria abaixo no capítulo "${target.label}" da franquia "${bible.tituloDaFranquia}". Não remova conteúdo bom nem contradiga os outros capítulos.
 
 PROBLEMA: ${finding.titulo}
 ONDE APARECE: ${finding.ondeAparece}
@@ -1151,17 +1440,33 @@ CORREÇÃO SOLICITADA: ${finding.sugestaoCorrecao}
 
 VALOR ATUAL DO CAPÍTULO "${target.label}":
 ${JSON.stringify(bible[target.label], null, 2)}`,
-      system_instruction: SHOWRUNNER_SYSTEM_INSTRUCTION,
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: target.schema,
-      },
-    });
+        system_instruction: SHOWRUNNER_SYSTEM_INSTRUCTION,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: target.schema,
+        },
+      });
 
-    const updatedData = safeParseJson<unknown>(interaction.output_text);
-    res.json({ mode: 'franquia', pillar: target.label, data: updatedData });
+      const updatedData = safeParseJson<unknown>(interaction.output_text);
+      res.json({ mode: 'franquia', pillar: target.label, data: updatedData, executionMode: 'ai' });
+    } catch (aiError) {
+      if (isRateLimitOrQuotaError(aiError)) {
+        const localFix = applyLocalAuditFix({
+          mode: 'franquia',
+          bible: bible as FranchiseBible,
+          finding: finding as AuditFinding,
+        });
+        res.json({
+          ...localFix,
+          executionMode: 'local',
+          modeNotice: LOCAL_FALLBACK_NOTICE,
+        });
+        return;
+      }
+      throw aiError;
+    }
   } catch (error) {
     const formatted = formatApiError(error);
     res.status(formatted.status).json({ error: formatted.message });

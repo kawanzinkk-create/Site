@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { IaIndisponivel } from './agentes/portaria.ts';
 import type {
   ActivityLogEntry,
   ApiUsageStats,
@@ -268,34 +269,31 @@ export function deleteTemplate(id: string): boolean {
   return true;
 }
 
+export function isRateLimitOrQuotaError(err: unknown): boolean {
+  if (err instanceof IaIndisponivel) return true;
+  const e = err as { status?: number; code?: number; message?: string } | null;
+  const status = e?.status ?? e?.code;
+  const msg = (e?.message || '').toLowerCase();
+  if (status === 429 || status === 403) return true;
+  return (
+    msg.includes('429') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('rate limit') ||
+    msg.includes('quota') ||
+    msg.includes('ia indisponível') ||
+    msg.includes('api_key_invalid') ||
+    msg.includes('permission_denied') ||
+    msg.includes('api key not valid')
+  );
+}
+
+// Retentativas desativadas aqui: apenas server/agentes/portaria.ts decide esperar/repetir ou bloquear.
 export async function withRetry<T>(
   fn: () => Promise<T>,
-  onRetry?: () => void,
-  maxRetries = 2
+  _onRetry?: () => void,
+  _maxRetries = 0
 ): Promise<T> {
-  let attempt = 0;
-  let lastError: unknown;
-  while (attempt <= maxRetries) {
-    try {
-      return await fn();
-    } catch (err) {
-      lastError = err;
-      const msg = (err as { message?: string; status?: number })?.message || '';
-      const status = (err as { status?: number })?.status;
-      const isTransient =
-        status === 429 ||
-        (typeof status === 'number' && status >= 500) ||
-        msg.includes('RESOURCE_EXHAUSTED') ||
-        msg.includes('UNAVAILABLE') ||
-        msg.includes('ETIMEDOUT') ||
-        msg.includes('fetch failed');
-      if (!isTransient || attempt === maxRetries) throw err;
-      if (onRetry) onRetry();
-      await new Promise((resolve) => setTimeout(resolve, 1500 * Math.pow(2, attempt)));
-      attempt += 1;
-    }
-  }
-  throw lastError;
+  return fn();
 }
 
 export interface SearchHit {

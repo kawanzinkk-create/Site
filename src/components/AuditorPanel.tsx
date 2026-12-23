@@ -21,7 +21,7 @@ import type {
 } from '../types';
 import { downloadMarkdownFile } from '../utils/exportMarkdown';
 import { optionalAuthFetch } from '../lib/firebase';
-import { ensureStudioState } from '../utils/studioVersioning';
+import { createSnapshot, ensureStudioState } from '../utils/studioVersioning';
 import { GovernanceBadge } from './GovernanceBadge';
 
 interface AuditorPanelProps {
@@ -235,7 +235,10 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
     setTimeout(() => setCopiedToken(null), 1800);
   };
 
-  const handleVerifyFix = async (finding: AuditFinding) => {
+  const handleVerifyFix = async (
+    finding: AuditFinding,
+    execMode: 'local' | 'hibrido' = 'local'
+  ) => {
     if (verifyingId) return;
     setVerifyingId(finding.id);
     setAuditError(null);
@@ -252,6 +255,7 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
           originalIssue: `${finding.titulo} — ${finding.explicacao}`,
           beforeText: finding.trechosEmConflito.join('\n'),
           afterText: targetContent,
+          mode: execMode,
         }),
       });
       const data = await res.json();
@@ -284,7 +288,7 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
     });
   };
 
-  const handleRunAudit = async () => {
+  const handleRunAudit = async (modeExec: 'local' | 'hibrido' = 'local') => {
     if (isAuditing) return;
     if (mode === 'externo' && externalText.trim().length < 20) {
       setAuditError('Cole ou carregue um texto com pelo menos algumas frases para iniciar a auditoria.');
@@ -330,6 +334,7 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode,
+          modeExec,
           bible: mode === 'franquia' ? bible : undefined,
           externalText: mode === 'externo' ? externalText : undefined,
           focuses,
@@ -352,6 +357,11 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
           atualizadoEm: new Date().toISOString(),
         });
       }
+      if (data.modeNotice) {
+        setActionNotice(data.modeNotice);
+      } else if (data.executionMode === 'local') {
+        setActionNotice('Auditoria concluída pelo Motor Determinístico Local (0s).');
+      }
     } catch (err) {
       setAuditError(err instanceof Error ? err.message : 'Erro ao executar a auditoria.');
     } finally {
@@ -359,7 +369,10 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
     }
   };
 
-  const handleApplyFix = async (finding: AuditFinding) => {
+  const handleApplyFix = async (
+    finding: AuditFinding,
+    modeExec: 'local' | 'hibrido' = 'local'
+  ) => {
     if (!activeReport || applyingId) return;
     setApplyingId(finding.id);
     setAuditError(null);
@@ -371,6 +384,7 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: activeReport.modo,
+          modeExec,
           bible: activeReport.modo === 'franquia' ? bible : undefined,
           externalText: activeReport.modo === 'externo' ? externalText : undefined,
           finding,
@@ -395,15 +409,33 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
         setExternalText(data.textoCorrigido);
         setExternalModified(true);
         setExternalReport(nextReport);
-        setActionNotice(`Correção aplicada no texto externo: "${finding.titulo}".`);
+        setActionNotice(
+          data.modeNotice || `Correção aplicada no texto externo: "${finding.titulo}".`
+        );
       } else {
         const pillarKey = data.pillar as keyof FranchiseBible;
-        updateReport(nextReport, { [pillarKey]: data.data } as Partial<FranchiseBible>);
+        const studio = ensureStudioState(bible);
+        const snap = createSnapshot({
+          autor: data.executionMode === 'ia' ? 'Auditor IA' : 'Auditor Motor Local',
+          agenteId: 'auditor_independente',
+          alvo: String(data.pillar),
+          resumoMudanca: `Correção de auditoria: ${finding.titulo}`,
+          conteudoAnterior: JSON.stringify(bible[pillarKey] ?? {}, null, 2),
+          conteudoNovo: JSON.stringify(data.data ?? {}, null, 2),
+          aprovacao: 'pendente',
+        });
+        updateReport(nextReport, {
+          [pillarKey]: data.data,
+          studio: {
+            ...studio,
+            versoes: [snap, ...studio.versoes].slice(0, 40),
+          },
+        } as Partial<FranchiseBible>);
         setActionNotice(
-          `Correção aplicada em ${PILLAR_LABELS[data.pillar] || data.pillar}: "${finding.titulo}".`
+          `Correção aplicada em ${PILLAR_LABELS[data.pillar] || data.pillar}: "${finding.titulo}"${data.modeNotice ? ` (${data.modeNotice})` : ''}.`
         );
       }
-      setTimeout(() => setActionNotice(null), 5000);
+      setTimeout(() => setActionNotice(null), 6000);
     } catch (err) {
       setAuditError(err instanceof Error ? err.message : 'Erro ao aplicar correção.');
     } finally {
@@ -649,24 +681,34 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
             o restante.
           </p>
 
-          <button
-            type="button"
-            disabled={isAuditing || (mode === 'externo' && externalText.trim().length < 20)}
-            onClick={handleRunAudit}
-            className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-5 py-2.5 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {isAuditing ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Auditando roteiro...
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" />
-                {activeReport ? 'Rodar nova auditoria' : 'Executar auditoria'}
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={isAuditing || (mode === 'externo' && externalText.trim().length < 20)}
+              onClick={() => handleRunAudit('local')}
+              className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2.5 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            >
+              {isAuditing ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Auditando roteiro...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Auditar Agora (Motor Local · 0s)
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={isAuditing || (mode === 'externo' && externalText.trim().length < 20)}
+              onClick={() => handleRunAudit('hibrido')}
+              className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-xs font-medium text-[#F4F1EA] transition-colors hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            >
+              Auditar com IA (Opcional)
+            </button>
+          </div>
         </div>
 
         {auditError && (
@@ -873,7 +915,7 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
                           <button
                             type="button"
                             disabled={verifyingId === finding.id}
-                            onClick={() => handleVerifyFix(finding)}
+                            onClick={() => handleVerifyFix(finding, 'local')}
                             className="inline-flex items-center gap-1.5 rounded border border-white/20 px-2.5 py-1 text-[11px] text-[#F4F1EA] hover:border-[#7DB88E] hover:text-[#7DB88E] disabled:opacity-50 cursor-pointer"
                           >
                             {verifyingId === finding.id ? (
@@ -881,7 +923,15 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
                             ) : (
                               <ShieldCheck className="h-3 w-3" />
                             )}
-                            2ª verificação
+                            2ª verificação (Motor Local · 0s)
+                          </button>
+                          <button
+                            type="button"
+                            disabled={verifyingId === finding.id}
+                            onClick={() => handleVerifyFix(finding, 'hibrido')}
+                            className="inline-flex items-center gap-1.5 rounded border border-white/15 px-2.5 py-1 text-[11px] text-[#9C9A93] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer"
+                          >
+                            2ª verif. IA
                           </button>
                         </div>
                       )}
@@ -942,24 +992,34 @@ export function AuditorPanel({ bible, onUpdateBible }: AuditorPanelProps) {
                     {finding.status === 'aberto' && (
                       <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
                         {canAutoFix && (
-                          <button
-                            type="button"
-                            disabled={Boolean(applyingId)}
-                            onClick={() => handleApplyFix(finding)}
-                            className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer"
-                          >
-                            {isApplying ? (
-                              <>
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                Aplicando...
-                              </>
-                            ) : (
-                              <>
-                                <Wand2 className="h-3.5 w-3.5" />
-                                Aplicar correção
-                              </>
-                            )}
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              disabled={Boolean(applyingId)}
+                              onClick={() => handleApplyFix(finding, 'local')}
+                              className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer"
+                            >
+                              {isApplying ? (
+                                <>
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  Aplicando...
+                                </>
+                              ) : (
+                                <>
+                                  <Wand2 className="h-3.5 w-3.5" />
+                                  Aplicar (Motor Local · 0s)
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={Boolean(applyingId)}
+                              onClick={() => handleApplyFix(finding, 'hibrido')}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-3 py-2 text-xs font-medium text-[#E4E0D8] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer"
+                            >
+                              Aplicar com IA
+                            </button>
+                          </>
                         )}
                         <button
                           type="button"

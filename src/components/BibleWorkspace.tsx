@@ -22,6 +22,15 @@ import { CharacterLabPanel } from './CharacterLabPanel';
 import { VisualLabPanel } from './VisualLabPanel';
 import { MemoryAndVersionsPanel } from './MemoryAndVersionsPanel';
 import { AudienceLabPanel } from './AudienceLabPanel';
+import { CentralDeIntegridadePanel } from './CentralDeIntegridadePanel';
+import {
+  DepartmentsStudioPanel,
+  type DepartmentSubTab,
+} from './DepartmentsStudioPanel';
+import { IncoherenceDepartmentPanel } from './IncoherenceDepartmentPanel';
+import { TrailerStudioPanel } from './TrailerStudioPanel';
+import { ULTIMA_TELA_BIBLE } from '../data/ultimaTelaBible';
+import { parseEpisodeDurationSeconds } from '../utils/centralIntegridadeSeed';
 import {
   createSnapshot,
   detectLocalRippleAlerts,
@@ -42,24 +51,156 @@ interface BibleWorkspaceProps {
   onClearRequestedTab?: () => void;
 }
 
-const CHAPTERS: { id: PillarKey; label: string }[] = [
-  { id: 'visao', label: 'Visão & Pontos Cegos' },
-  { id: 'cronica', label: 'Crônica' },
-  { id: 'canon', label: 'Regras & Dossiê' },
-  { id: 'auditor', label: 'Auditor IA' },
-  { id: 'sala', label: 'Sala de Roteiristas' },
-  { id: 'lab_personagens', label: 'Lab. Personagens' },
-  { id: 'lab_visual', label: 'Lab. Visual' },
-  { id: 'memoria', label: 'Memória & Versões' },
-  { id: 'publico', label: 'Público' },
-  { id: 'mundo', label: '01. Mundo' },
-  { id: 'personagens', label: '02. Personagens' },
-  { id: 'trajes', label: '03. Trajes & Merch' },
-  { id: 'cores', label: '04. Cores & Luz' },
-  { id: 'episodios', label: '05. Episódios 9:16' },
-  { id: 'som', label: '06. Som' },
-  { id: 'prompts', label: '07. Prompts' },
+const CHAPTER_GROUPS: {
+  id: string;
+  label: string;
+  items: { id: PillarKey; label: string }[];
+}[] = [
+  {
+    id: 'historia',
+    label: '1. História & Cânone',
+    items: [
+      { id: 'visao', label: 'Visão Geral' },
+      { id: 'cronica', label: 'Crônica' },
+      { id: 'canon', label: 'Regras & Dossiê' },
+      { id: 'mundo', label: '01. Mundo' },
+      { id: 'personagens', label: '02. Personagens' },
+      { id: 'trajes', label: '03. Trajes & Merch' },
+      { id: 'cores', label: '04. Cores & Luz' },
+      { id: 'som', label: '06. Som' },
+    ],
+  },
+  {
+    id: 'producao',
+    label: '2. Roteiro & Departamentos',
+    items: [
+      { id: 'episodios', label: '05. Episódios 9:16' },
+      { id: 'departamentos', label: 'Departamentos & Elenco' },
+      { id: 'trailer', label: 'Trailer 9:16 (Preview)' },
+      { id: 'sala', label: 'Sala de Roteiristas' },
+      { id: 'lab_personagens', label: 'Lab. Personagens' },
+      { id: 'lab_visual', label: 'Lab. Visual' },
+      { id: 'prompts', label: '07. Prompts' },
+    ],
+  },
+  {
+    id: 'controle',
+    label: '3. Blindagem & Controle',
+    items: [
+      { id: 'incoerencia', label: 'Depto. Incoerência' },
+      { id: 'integridade', label: 'Central 12 Módulos' },
+      { id: 'auditor', label: 'Auditor IA' },
+      { id: 'publico', label: 'Público' },
+      { id: 'memoria', label: 'Memória & Versões' },
+    ],
+  },
 ];
+
+const CHAPTER_GUIDES: Record<
+  PillarKey,
+  { purpose: string; nextTab: PillarKey; nextLabel: string }
+> = {
+  visao: {
+    purpose: 'Resumo executivo da franquia: premissa, conflito central e decisões criativas já fechadas.',
+    nextTab: 'canon',
+    nextLabel: 'Ler Regras & Dossiê',
+  },
+  cronica: {
+    purpose: 'Texto literário em prosa que dá o tom emocional do mundo e de cada comunidade.',
+    nextTab: 'canon',
+    nextLabel: 'Conferir Regras & Dossiê',
+  },
+  canon: {
+    purpose: 'Regras inquebráveis, linha do tempo e ficha de todos os poderes (base usada pelos agentes IA).',
+    nextTab: 'episodios',
+    nextLabel: 'Ver Episódios 9:16',
+  },
+  mundo: {
+    purpose: 'Regras do apagão, facções, tabus sociais e arco de 3 temporadas.',
+    nextTab: 'personagens',
+    nextLabel: 'Ver Personagens',
+  },
+  personagens: {
+    purpose: 'Feridas, desejos, falhas fatais e cores-assinatura dos protagonistas e do vilão.',
+    nextTab: 'trajes',
+    nextLabel: 'Ver Trajes & Merch',
+  },
+  trajes: {
+    purpose: 'Evolução visual dos casacos (I, II e III), fecho-gatilho e ideias de produtos.',
+    nextTab: 'cores',
+    nextLabel: 'Ver Cores & Luz',
+  },
+  cores: {
+    purpose: 'Paleta oficial em HEX e regras de luz para manter consistência em todo vídeo 2D.',
+    nextTab: 'episodios',
+    nextLabel: 'Ver Episódios 9:16',
+  },
+  som: {
+    purpose: 'Identidade sonora, silêncios estratégicos e direção de voz para narração.',
+    nextTab: 'sala',
+    nextLabel: 'Ir para Roteiro Kling AI',
+  },
+  episodios: {
+    purpose: 'Estrutura completa dos 6 episódios da Temporada 1 em ~3 minutos (180s): 5 atos, ganchos e perguntas para comentários.',
+    nextTab: 'incoerencia',
+    nextLabel: 'Blindar no Depto. da Incoerência',
+  },
+  departamentos: {
+    purpose: 'Todos os 16 personagens, 12 perfis de cabelo global, 15 trajes (comunidade, casuais, rasgados), 8 ambientes e pipeline Pesquisa → Design IA.',
+    nextTab: 'trailer',
+    nextLabel: 'Ver Trailer 9:16 no Site',
+  },
+  trailer: {
+    purpose: 'Assista ao trailer vertical 9:16 sincronizado com áudio e legendas, ajuste planos ou baixe o vídeo .webm no navegador.',
+    nextTab: 'sala',
+    nextLabel: 'Copiar Roteiro Kling AI (Ep. 01)',
+  },
+  sala: {
+    purpose: 'Pacote pronto do Ep. 01 de 3 minutos para o Kling AI (50 planos 2D), ata dos 14 departamentos e debate ao vivo.',
+    nextTab: 'incoerencia',
+    nextLabel: 'Conferir no Depto. da Incoerência',
+  },
+  lab_personagens: {
+    purpose: 'Ferramenta para testar cenas de diálogo e coerência psicológica de cada personagem.',
+    nextTab: 'lab_visual',
+    nextLabel: 'Abrir Lab. Visual',
+  },
+  lab_visual: {
+    purpose: 'Validação de paleta, referências visuais travadas e consistência de silhueta.',
+    nextTab: 'prompts',
+    nextLabel: 'Copiar Prompts Mestres',
+  },
+  prompts: {
+    purpose: 'Prompts prontos para copiar e colar em ferramentas de texto, imagem e vídeo 2D.',
+    nextTab: 'trailer',
+    nextLabel: 'Pré-visualizar Trailer 9:16',
+  },
+  incoerencia: {
+    purpose: 'Departamento principal de blindagem: lê o roteiro inteiro, aponta contradições reais e aplica correções cirúrgicas com re-auditoria.',
+    nextTab: 'integridade',
+    nextLabel: 'Inspecionar 12 Módulos e Registro Mestre',
+  },
+  integridade: {
+    purpose: 'Central determinística de 12 módulos, simulador de cenas, Registro Mestre e aprovação humana do Cânone.',
+    nextTab: 'auditor',
+    nextLabel: 'Consultar Auditor IA',
+  },
+  auditor: {
+    purpose: 'Revisa a bíblia inteira (sem cortes) atrás de furos de continuidade, datas ou regras.',
+    nextTab: 'memoria',
+    nextLabel: 'Travar em Memória & Versões',
+  },
+  publico: {
+    purpose: 'Análise de retenção, perguntas virais e reações esperadas do público no TikTok.',
+    nextTab: 'trailer',
+    nextLabel: 'Testar Ritmo no Trailer 9:16',
+  },
+  memoria: {
+    purpose: 'Histórico de versões, travas de proteção dos capítulos aprovados e restauração segura.',
+    nextTab: 'sala',
+    nextLabel: 'Voltar para Roteiro Kling AI',
+  },
+};
 
 const REFINE_PLACEHOLDERS: Record<string, string> = {
   mundo: 'Ex: Deixe o custo do poder mais dramático e adicione uma quarta facção secreta de cartógrafos.',
@@ -81,6 +222,7 @@ export function BibleWorkspace({
 }: BibleWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<PillarKey>('visao');
   const [canonSubTab, setCanonSubTab] = useState<'bloco1' | 'bloco2'>('bloco2');
+  const [deptSubTab, setDeptSubTab] = useState<DepartmentSubTab>('elenco');
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
   useEffect(() => {
@@ -105,6 +247,10 @@ export function BibleWorkspace({
     'visao',
     'cronica',
     'canon',
+    'integridade',
+    'incoerencia',
+    'departamentos',
+    'trailer',
     'auditor',
     'sala',
     'lab_personagens',
@@ -124,6 +270,7 @@ export function BibleWorkspace({
   const [expandedEpisode, setExpandedEpisode] = useState<number | null>(1);
   const [generatingEpisode, setGeneratingEpisode] = useState<number | null>(null);
   const [scriptError, setScriptError] = useState<string | null>(null);
+  const [scriptNotice, setScriptNotice] = useState<string | null>(null);
 
   const handleCopy = (value: string, token: string) => {
     navigator.clipboard.writeText(value);
@@ -140,8 +287,11 @@ export function BibleWorkspace({
     downloadMarkdownFile(`${slug}-biblia-canone.md`, bibleToMarkdown(bible));
   };
 
-  const handleRefinePillar = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRefinePillar = async (
+    e?: React.FormEvent,
+    execMode: 'local' | 'hibrido' = 'local'
+  ) => {
+    e?.preventDefault();
     if (!isRefineableTab || !refineInput.trim() || isRefining) return;
     if (isCurrentTabLocked) {
       setRefineError(
@@ -165,6 +315,7 @@ export function BibleWorkspace({
           projectId: bible.id,
           pillar: activeTab,
           instruction: refineInput.trim(),
+          mode: execMode,
         }),
       });
       const data = await response.json();
@@ -179,7 +330,10 @@ export function BibleWorkspace({
       const prevContent = JSON.stringify(bible[data.pillar as keyof FranchiseBible] ?? {}, null, 2);
       const nextContent = JSON.stringify(data.data ?? {}, null, 2);
       const snap = createSnapshot({
-        autor: 'Refinamento Cirúrgico IA',
+        autor:
+          data.executionMode === 'ia'
+            ? 'Refinamento Cirúrgico IA'
+            : 'Refinamento Cirúrgico (Motor Local)',
         agenteId: 'showrunner',
         alvo: data.pillar,
         resumoMudanca: refineInput.trim(),
@@ -205,7 +359,9 @@ export function BibleWorkspace({
       setRefineInput('');
       setRefineOpen(false);
       setRefineSuccess(
-        'Capítulo atualizado com snapshot salvo em Memória & Versões e alerta de impacto registrado.'
+        data.modeNotice
+          ? `${data.modeNotice} Snapshot salvo em Memória & Versões.`
+          : 'Capítulo atualizado com snapshot salvo em Memória & Versões e alerta de impacto registrado.'
       );
       setTimeout(() => setRefineSuccess(null), 5000);
     } catch (err) {
@@ -215,7 +371,10 @@ export function BibleWorkspace({
     }
   };
 
-  const handleGenerateEpisodeScript = async (episodeNumber: number) => {
+  const handleGenerateEpisodeScript = async (
+    episodeNumber: number,
+    execMode: 'local' | 'hibrido' = 'local'
+  ) => {
     const epGov = studio.governanca?.records.find(
       (r) => r.targetId === `ep:${episodeNumber}` || r.targetId === 'pilar:episodios'
     );
@@ -235,13 +394,14 @@ export function BibleWorkspace({
 
     setGeneratingEpisode(episodeNumber);
     setScriptError(null);
+    setScriptNotice(null);
     setExpandedEpisode(episodeNumber);
 
     try {
       const response = await optionalAuthFetch('/api/generate-episode-script', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bible, episodeNumber }),
+        body: JSON.stringify({ bible, episodeNumber, mode: execMode }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -252,15 +412,34 @@ export function BibleWorkspace({
         throw new Error(msg);
       }
 
+      const prevContent = JSON.stringify(bible.episodios, null, 2);
       const beats = data.beats as EpisodeScriptBeat[];
       const updatedEpisodes = bible.episodios.map((ep) =>
         ep.numero === episodeNumber ? { ...ep, roteiroDecupado: beats } : ep
       );
+      const snap = createSnapshot({
+        autor: data.executionMode === 'ia' ? 'Roteirista Decupagem IA' : 'Decupagem Motor Local',
+        agenteId: 'roteirista',
+        alvo: 'episodios',
+        resumoMudanca: `Decupagem 9:16 do Ep. ${String(episodeNumber).padStart(2, '0')} (${beats.length} batidas)`,
+        conteudoAnterior: prevContent,
+        conteudoNovo: JSON.stringify(updatedEpisodes, null, 2),
+        aprovacao: 'pendente',
+      });
+
       onUpdateBible({
         ...bible,
         episodios: updatedEpisodes,
+        studio: {
+          ...studio,
+          versoes: [snap, ...studio.versoes].slice(0, 40),
+        },
         atualizadoEm: new Date().toISOString(),
       });
+      setScriptNotice(
+        data.modeNotice ||
+          `Roteiro decupado do Ep. ${String(episodeNumber).padStart(2, '0')} atualizado (${beats.length} cortes) com snapshot salvo.`
+      );
     } catch (err) {
       setScriptError(err instanceof Error ? err.message : 'Erro ao gerar roteiro.');
     } finally {
@@ -274,6 +453,7 @@ export function BibleWorkspace({
     setRefineError(null);
     setRefineSuccess(null);
     setScriptError(null);
+    setScriptNotice(null);
   };
 
   return (
@@ -375,36 +555,42 @@ export function BibleWorkspace({
         </div>
       </section>
 
-      {/* Chapter Navigation Bar + Surgical Refine Toggle */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-3">
-        <div
-          className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0"
-          role="tablist"
-          aria-label="Capítulos da bíblia"
-        >
-          {CHAPTERS.map((chapter) => {
-            const isActive = activeTab === chapter.id;
-            return (
-              <button
-                key={chapter.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleTabChange(chapter.id)}
-                className={`rounded-md px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#D4A14B] text-[#0E0E10]'
-                    : 'text-[#9C9A93] hover:bg-white/5 hover:text-[#F4F1EA]'
-                }`}
-              >
-                {chapter.label}
-              </button>
-            );
-          })}
-        </div>
+      {/* Grouped Chapter Navigation + Contextual Guide */}
+      <div className="space-y-3 border-b border-white/10 pb-4">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+          <div className="flex flex-col gap-3 min-w-0" role="tablist" aria-label="Capítulos da bíblia agrupados por etapa">
+            {CHAPTER_GROUPS.map((group) => (
+              <div key={group.id} className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9C9A93] sm:w-44 shrink-0">
+                  {group.label}
+                </span>
+                <div className="flex flex-wrap items-center gap-1">
+                  {group.items.map((chapter) => {
+                    const isActive = activeTab === chapter.id;
+                    return (
+                      <button
+                        key={chapter.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => handleTabChange(chapter.id)}
+                        className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          isActive
+                            ? 'bg-[#D4A14B] text-[#0E0E10]'
+                            : 'text-[#D8D4CB] bg-white/[0.03] hover:bg-white/10 hover:text-[#F4F1EA]'
+                        }`}
+                      >
+                        {chapter.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-auto">
-          {activeChapterGov && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0 self-start xl:self-end">
+            {activeChapterGov && (
             <button
               type="button"
               onClick={() => handleTabChange('memoria')}
@@ -430,7 +616,28 @@ export function BibleWorkspace({
               {isCurrentTabLocked ? 'Capítulo protegido' : 'Ajustar só este capítulo'}
             </button>
           )}
+          </div>
         </div>
+
+        {/* Contextual guide for current tab */}
+        {CHAPTER_GUIDES[activeTab] && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-md border border-white/10 bg-[#161619] px-4 py-2.5 text-xs">
+            <p className="text-[#D8D4CB] leading-relaxed">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D4A14B] mr-2">
+                Para que serve
+              </span>
+              {CHAPTER_GUIDES[activeTab].purpose}
+            </p>
+            <button
+              type="button"
+              onClick={() => handleTabChange(CHAPTER_GUIDES[activeTab].nextTab)}
+              className="inline-flex items-center gap-1.5 font-medium text-[#D4A14B] hover:text-[#E1B262] whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+            >
+              <span>Próximo passo: {CHAPTER_GUIDES[activeTab].nextLabel}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Surgical Refinement Feedback */}
@@ -443,7 +650,7 @@ export function BibleWorkspace({
       {/* Surgical Refinement Drawer */}
       {refineOpen && isRefineableTab && (
         <form
-          onSubmit={handleRefinePillar}
+          onSubmit={(e) => handleRefinePillar(e, 'local')}
           className="rounded-lg border border-[#D4A14B]/40 bg-[#161619] p-5 space-y-4"
         >
           <div className="space-y-1">
@@ -468,7 +675,7 @@ export function BibleWorkspace({
             <button
               type="submit"
               disabled={isRefining || refineInput.trim().length < 3}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#D4A14B] px-5 py-2.5 text-sm font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2.5 text-xs font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
             >
               {isRefining ? (
                 <>
@@ -476,8 +683,16 @@ export function BibleWorkspace({
                   Refinando...
                 </>
               ) : (
-                'Aplicar ajuste'
+                'Aplicar (Motor Local · 0s)'
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRefinePillar(undefined, 'hibrido')}
+              disabled={isRefining || refineInput.trim().length < 3}
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-white/20 px-4 py-2.5 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Aplicar com IA (Opcional)
             </button>
           </div>
 
@@ -624,6 +839,35 @@ export function BibleWorkspace({
         )
       )}
 
+      {/* TAB CENTRAL DE INTEGRIDADE NARRATIVA */}
+      {activeTab === 'integridade' && (
+        <CentralDeIntegridadePanel bible={bible} onUpdateBible={onUpdateBible} />
+      )}
+
+      {/* TAB DEPARTAMENTO DA INCOERÊNCIA (BLINDAGEM TOTAL) */}
+      {activeTab === 'incoerencia' && (
+        <IncoherenceDepartmentPanel
+          bible={bible}
+          onUpdateBible={onUpdateBible}
+          onOpenCentral12Modules={() => handleTabChange('integridade')}
+        />
+      )}
+
+      {/* TAB DEPARTAMENTOS CRIATIVOS (ELENCO 16, CABELO, TRAJES, AMBIENTE, PESQUISA -> DESIGN) */}
+      {activeTab === 'departamentos' && (
+        <DepartmentsStudioPanel
+          key={`dept-${deptSubTab}`}
+          bible={bible}
+          onUpdateBible={onUpdateBible}
+          initialSubTab={deptSubTab}
+        />
+      )}
+
+      {/* TAB ESTÚDIO DE TRAILER 9:16 */}
+      {activeTab === 'trailer' && (
+        <TrailerStudioPanel bible={bible} onUpdateBible={onUpdateBible} />
+      )}
+
       {/* TAB AUDITOR IA */}
       {activeTab === 'auditor' && (
         <AuditorPanel bible={bible} onUpdateBible={onUpdateBible} />
@@ -757,11 +1001,23 @@ export function BibleWorkspace({
       {/* TAB 2: PERSONAGENS */}
       {activeTab === 'personagens' && (
         <div className="space-y-8">
-          <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-medium text-[#D4A14B]">02. Elenco Magnético</p>
-            <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
-              Personagens feitos para o público se apegar
-            </h2>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-medium text-[#D4A14B]">02. Elenco Magnético</p>
+              <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
+                Personagens feitos para o público se apegar
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setDeptSubTab('elenco');
+                handleTabChange('departamentos');
+              }}
+              className="rounded-md border border-[#D4A14B]/40 bg-[#161619] px-4 py-2 text-xs font-medium text-[#D4A14B] hover:bg-[#D4A14B] hover:text-[#0E0E10] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Ver elenco completo (16+) & Cabelos Globais →
+            </button>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -853,11 +1109,23 @@ export function BibleWorkspace({
       {activeTab === 'trajes' && (
         <div className="space-y-12">
           <div className="space-y-8">
-            <div className="space-y-2 max-w-3xl">
-              <p className="text-xs font-medium text-[#D4A14B]">03. Engenharia de Figurino</p>
-              <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
-                Trajes icônicos e prontos para virar produto
-              </h2>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2 max-w-3xl">
+                <p className="text-xs font-medium text-[#D4A14B]">03. Engenharia de Figurino</p>
+                <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
+                  Trajes icônicos e prontos para virar produto
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeptSubTab('trajes');
+                  handleTabChange('departamentos');
+                }}
+                className="rounded-md border border-[#D4A14B]/40 bg-[#161619] px-4 py-2 text-xs font-medium text-[#D4A14B] hover:bg-[#D4A14B] hover:text-[#0E0E10] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Ver 15 trajes: Comunidades, Casuais e Rasgados →
+              </button>
             </div>
 
             {bible.imagemTraje && bible.imagemVilao ? (
@@ -1148,9 +1416,43 @@ export function BibleWorkspace({
             </p>
           </div>
 
+          {bible.id === ULTIMA_TELA_BIBLE.id &&
+            (bible.episodios || []).some((e) => {
+              const s = parseEpisodeDurationSeconds(e.duracaoEstimada);
+              const raw = JSON.stringify(e);
+              const hasOldCanonBug =
+                (e.numero === 1 && /sete anos antes/i.test(raw)) ||
+                (e.numero === 2 && /1,2 km|450 m/i.test(raw));
+              return (s > 0 && s < 150) || hasOldCanonBug;
+            }) && (
+              <div className="rounded-md border border-[#D4A14B]/40 bg-[#D4A14B]/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-[#F4F1EA]">
+                  Seus episódios salvos localmente estão desatualizados (versão curta ou com incoerências antigas já corrigidas no cânone). Sincronize agora para a versão blindada de 3 min.
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateBible({
+                      ...bible,
+                      atualizadoEm: new Date().toISOString(),
+                      episodios: ULTIMA_TELA_BIBLE.episodios,
+                    })
+                  }
+                  className="rounded bg-[#D4A14B] px-3.5 py-2 text-xs font-semibold text-[#0E0E10] hover:bg-[#E1B262] cursor-pointer whitespace-nowrap"
+                >
+                  Sincronizar episódios 3 min blindados
+                </button>
+              </div>
+            )}
+
           {scriptError && (
             <div className="rounded-md border border-[#E07A6B]/40 bg-[#E07A6B]/10 px-4 py-3 text-sm text-[#F4CFC9]">
               {scriptError}
+            </div>
+          )}
+          {scriptNotice && (
+            <div className="rounded-md border border-[#7DB88E]/40 bg-[#142018] px-4 py-2.5 text-xs text-[#D8F0DF]">
+              {scriptNotice}
             </div>
           )}
 
@@ -1263,26 +1565,36 @@ export function BibleWorkspace({
                           Decupagem pronta para gravar ou transformar em prompts de vídeo corte a
                           corte.
                         </p>
-                        <button
-                          type="button"
-                          disabled={isGenerating}
-                          onClick={() => handleGenerateEpisodeScript(ep.numero)}
-                          className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          {isGenerating ? (
-                            <>
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              Gerando roteiro...
-                            </>
-                          ) : (
-                            <>
-                              <Film className="h-3.5 w-3.5" />
-                              {ep.roteiroDecupado
-                                ? 'Regerar roteiro decupado'
-                                : 'Gerar roteiro decupado'}
-                            </>
-                          )}
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isGenerating}
+                            onClick={() => handleGenerateEpisodeScript(ep.numero, 'local')}
+                            className="inline-flex items-center gap-2 rounded-md bg-[#D4A14B] px-4 py-2 text-xs font-semibold text-[#0E0E10] transition-colors hover:bg-[#E1B262] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                          >
+                            {isGenerating ? (
+                              <>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                Gerando roteiro...
+                              </>
+                            ) : (
+                              <>
+                                <Film className="h-3.5 w-3.5" />
+                                {ep.roteiroDecupado
+                                  ? 'Regerar Decupagem (Motor Local · 0s)'
+                                  : 'Decupar Roteiro (Motor Local · 0s)'}
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isGenerating}
+                            onClick={() => handleGenerateEpisodeScript(ep.numero, 'hibrido')}
+                            className="inline-flex items-center gap-2 rounded-md border border-white/20 px-3.5 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#D4A14B] hover:text-[#D4A14B] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                          >
+                            Decupar com IA (Opcional)
+                          </button>
+                        </div>
                       </div>
 
                       {/* Shot-by-shot Breakdown */}

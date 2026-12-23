@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import type { FranchiseBible } from '../types';
 import { bibleToMarkdown, downloadMarkdownFile } from '../utils/exportMarkdown';
+import { badgeToneClasses, computePromptsBadge } from '../utils/statusBadges';
 
 interface PromptsViewProps {
   bible: FranchiseBible;
@@ -50,6 +51,16 @@ export function PromptsView({ bible, onGoToStudio }: PromptsViewProps) {
             >
               {bible.tituloDaFranquia}
             </button>
+            {(() => {
+              const badge = computePromptsBadge(bible);
+              return (
+                <span
+                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-mono ${badgeToneClasses(badge.tone)}`}
+                >
+                  {badge.label}
+                </span>
+              );
+            })()}
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#F4F1EA]">
             Prompts Mestres Anti-Genéricos

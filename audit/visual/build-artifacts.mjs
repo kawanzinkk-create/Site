@@ -1,20 +1,29 @@
 import fs from 'fs';
 import path from 'path';
-import { chromium } from '@playwright/test';
 
 const RESULTS_ROOT = path.resolve(process.cwd(), 'audit-results');
 const DATA_DIR = path.join(RESULTS_ROOT, 'data');
 const REPORT_DIR = path.join(RESULTS_ROOT, 'report');
 const LOGS_DIR = path.join(RESULTS_ROOT, 'logs');
+const SCREENSHOTS_DIR = path.join(RESULTS_ROOT, 'screenshots', 'real');
 
+fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(REPORT_DIR, { recursive: true });
 fs.mkdirSync(LOGS_DIR, { recursive: true });
+fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
 
 function loadViewportPayloads() {
   if (!fs.existsSync(DATA_DIR)) return [];
   const files = fs.readdirSync(DATA_DIR).filter((f) => f.endsWith('.json'));
   const order = ['mobile-360', 'mobile-375', 'mobile-390', 'tablet-768', 'desktop-1280', 'desktop-1440'];
-  const items = files.map((file) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf-8')));
+  const items = [];
+  for (const file of files) {
+    try {
+      items.push(JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf-8')));
+    } catch (err) {
+      console.warn(`Payload inválido ignorado (${file}):`, err instanceof Error ? err.message : err);
+    }
+  }
   return items.sort((a, b) => {
     const ia = order.indexOf(a.viewportName);
     const ib = order.indexOf(b.viewportName);
@@ -137,6 +146,7 @@ async function generateContactSheet(viewports) {
 </body>
 </html>`;
 
+  const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });

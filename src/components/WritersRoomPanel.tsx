@@ -7,6 +7,7 @@ import {
   revertVersionSnapshot,
 } from '../utils/studioVersioning';
 import { GovernanceBadge } from './GovernanceBadge';
+import { Council14Tab, KlingEp1Tab } from './KlingScriptAndCouncilTabs';
 
 interface WritersRoomPanelProps {
   bible: FranchiseBible;
@@ -42,6 +43,7 @@ export function WritersRoomPanel({ bible, onUpdateBible }: WritersRoomPanelProps
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'kling' | 'conselho' | 'debate'>('kling');
 
   useEffect(() => {
     if (studio.ultimaCenaRestaurada) {
@@ -214,15 +216,69 @@ export function WritersRoomPanel({ bible, onUpdateBible }: WritersRoomPanelProps
           )}
         </div>
         <h2 className="font-display text-3xl font-semibold text-[#F4F1EA]">
-          Debate real entre 5 especialistas antes de aprovar qualquer cena
+          Roteiro 2D (Kling AI), Conselho dos 14 Departamentos & Debate ao Vivo
         </h2>
         <p className="text-sm text-[#9C9A93]">
-          Psicólogo, Continuidade, Diretor Cinematográfico e Auditor Independente criticam em
-          paralelo. O Showrunner sintetiza uma nova versão preservando conflitos reais para você
-          comparar lado a lado e decidir.
+          Copie o pacote decupado do Episódio 01 pronto para o Kling AI (animação 2D estilizada
+          9:16), audite a ata real de 2 rodadas dos 14 departamentos ou abra uma nova mesa de debate
+          ao vivo com 5 especialistas.
         </p>
       </div>
 
+      {activeTab === 'kling' && (
+        <div className="rounded-md border border-[#D4A14B]/25 bg-[#161619] px-4 py-3 text-xs text-[#D8D4CB] flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D4A14B]">
+            Como usar em 3 cliques
+          </span>
+          <span>1. Copie o prompt de Keyframe 2D e gere a imagem-base.</span>
+          <span className="text-[#9C9A93]">→</span>
+          <span>2. Cole no Kling AI (Image-to-Video 5s) com o Prompt Negativo.</span>
+          <span className="text-[#9C9A93]">→</span>
+          <span>3. Corte no ritmo (1,5s–2,5s) e legende no CapCut.</span>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('kling')}
+          className={`rounded-md px-3.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+            activeTab === 'kling'
+              ? 'bg-[#D4A14B] text-[#0E0E10]'
+              : 'border border-white/15 bg-[#0E0E10] text-[#D8D4CB] hover:border-[#D4A14B]'
+          }`}
+        >
+          Ep. 01 · Roteiro Kling AI (2D)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('conselho')}
+          className={`rounded-md px-3.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+            activeTab === 'conselho'
+              ? 'bg-[#D4A14B] text-[#0E0E10]'
+              : 'border border-white/15 bg-[#0E0E10] text-[#D8D4CB] hover:border-[#D4A14B]'
+          }`}
+        >
+          Conselho dos 14 Departamentos (14/14)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('debate')}
+          className={`rounded-md px-3.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+            activeTab === 'debate'
+              ? 'bg-[#D4A14B] text-[#0E0E10]'
+              : 'border border-white/15 bg-[#0E0E10] text-[#D8D4CB] hover:border-[#D4A14B]'
+          }`}
+        >
+          Debate ao Vivo (Sala IA)
+        </button>
+      </div>
+
+      {activeTab === 'kling' && <KlingEp1Tab />}
+      {activeTab === 'conselho' && <Council14Tab />}
+
+      {activeTab === 'debate' && (
+      <div className="space-y-8">
       <form
         onSubmit={handleRunRoom}
         className="rounded-lg border border-white/10 bg-[#161619] p-6 space-y-4"
@@ -431,6 +487,8 @@ export function WritersRoomPanel({ bible, onUpdateBible }: WritersRoomPanelProps
             </div>
           </section>
         </div>
+      )}
+      </div>
       )}
     </div>
   );

@@ -6,7 +6,7 @@ export interface ServerAgentSpec extends AgentProfile {
   buildContext: (bible: FranchiseBible, focusText?: string) => string;
 }
 
-function safeJson(value: unknown, limit = 14000): string {
+function safeJson(value: unknown, limit = 180000): string {
   try {
     return JSON.stringify(value).slice(0, limit);
   } catch {
@@ -19,6 +19,8 @@ function baseHeader(bible: FranchiseBible): string {
 Logline: ${bible.logline}
 Conflito filosófico: ${bible.conflitoFilosofico}
 Diferencial autoral: ${bible.diferencialAntiGenerico}
+Direção de produção oficial aprovada: Animação 2D Estilizada Cinematográfica vertical 9:16 com duração oficial de ~3 minutos (~180s) por episódio (contornos limpos em tinta escura, cel-shading plano, rim light dramático), cortes sincronizados de 1,5s–2,5s, legendas centralizadas (1–3 palavras com destaque em #D49A45) e pipeline Keyframe 2D → Kling AI Image-to-Video (5s) → corte no ritmo (CapCut).
+Paleta travada: Neblina #1A2024 (60%), Verde-Musgo #2F4838 (30%), Terracota #B85D3B, Cobre Âmbar #D49A45 (10%), Porcelana Branca #E6E9EC, Azul-Vidro #3A7CA5.
 ${buildAgentGovernanceContext(bible)}`;
 }
 
@@ -39,11 +41,13 @@ export const AGENTS_REGISTRY: ServerAgentSpec[] = [
     systemInstruction: `Você é um Showrunner experiente de séries globais. Sua função NÃO é polir frases isoladas nem checar vírgulas: você avalia se a história inteira funciona como máquina dramática. Você cobra escalada emocional, payoffs merecidos, coerência entre tema e final, e arbitra conflitos entre outros departamentos sem cair em compromisso morno. Se uma ideia for fraca ou conveniente, diga com franqueza e proponha uma decisão firme em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
-Arco T1-T3: ${safeJson(bible.mundo?.arcoTresTemporadas, 2500)}
-Personagens (resumo): ${safeJson(bible.personagens?.map((p) => ({ nome: p.nome, papel: p.papel, arco: p.arcoDeTransformacao, falha: p.falhaFatal })), 3500)}
-Episódios: ${safeJson(bible.episodios?.map((e) => ({ numero: e.numero, titulo: e.titulo, conflito: e.conflitoCentral, virada: e.microVirada, cliff: e.cliffhangerFinal })), 4000)}
-Encerramento T3 / Hierarquia: ${safeJson({ encerramentoT3: bible.canonBloco2?.encerramentoT3, hierarquia: bible.canonBloco2?.hierarquiaCanon }, 3000)}
-${focusText ? `\nAlvo específico:\n${focusText.slice(0, 6000)}` : ''}`,
+Mundo completo: ${safeJson(bible.mundo)}
+Personagens: ${safeJson(bible.personagens)}
+Episódios completos: ${safeJson(bible.episodios)}
+Crônica literária (INTEGRAL): ${safeJson(bible.cronica)}
+Bloco 1 (Regras fechadas — INTEGRAL): ${safeJson(bible.canonBloco1)}
+Bloco 2 (Dossiê completo — INTEGRAL): ${safeJson(bible.canonBloco2)}
+${focusText ? `\nAlvo específico:\n${focusText.slice(0, 12000)}` : ''}`,
   },
   {
     id: 'roteirista',
@@ -58,13 +62,13 @@ ${focusText ? `\nAlvo específico:\n${focusText.slice(0, 6000)}` : ''}`,
     ],
     escopoContexto: 'Episódios, cenas dramáticas, personalidades cotidianas e ganchos.',
     modoPadrao: 'manual',
-    systemInstruction: `Você é um Roteirista Sênior de cinema e séries curtas verticais. Você detesta diálogos explicativos ("como você sabe, irmão...") e cenas que apenas repetem informação. Todo diálogo seu nasce de duas pessoas tentando conseguir coisas diferentes sem dizer literalmente o que sentem. Escreva cenas com ritmo, silêncios estratégicos, ação visual forte e viradas merecidas em pt-BR.`,
+    systemInstruction: `Você é um Roteirista Sênior de séries verticais 9:16 de ~3 minutos (~180s) em animação 2D estilizada sincronizada (micro-tomadas de 1,5s–2,5s em blocos dramáticos sem enchimento artificial). Você detesta diálogos explicativos ("como você sabe, irmão...") e cenas que apenas repetem informação. Todo diálogo seu nasce de duas pessoas tentando conseguir coisas diferentes sem dizer literalmente o que sentem. Escreva para narração seca em 1ª pessoa + cortes visuais literais + silêncios estratégicos + viradas merecidas para o pipeline Kling AI em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
-Personalidades cotidianas: ${safeJson(bible.canonBloco1?.personalidadesCotidianas, 3500)}
-Amizade dos 5 / Caio e Téo: ${safeJson({ historia: bible.canonBloco1?.historiaCaioETeo, cotidianos: bible.canonBloco2?.momentosCotidianosCinco }, 3500)}
-Episódios e cenas: ${safeJson(bible.episodios, 6500)}
-${focusText ? `\nCena/Objetivo:\n${focusText.slice(0, 6000)}` : ''}`,
+Personalidades cotidianas: ${safeJson(bible.canonBloco1?.personalidadesCotidianas)}
+Amizade dos 5 / Caio e Téo: ${safeJson({ historia: bible.canonBloco1?.historiaCaioETeo, cotidianos: bible.canonBloco2?.momentosCotidianosCinco })}
+Episódios e cenas (INTEGRAL): ${safeJson(bible.episodios)}
+${focusText ? `\nCena/Objetivo:\n${focusText.slice(0, 12000)}` : ''}`,
   },
   {
     id: 'editor_literario',
@@ -83,9 +87,12 @@ ${focusText ? `\nCena/Objetivo:\n${focusText.slice(0, 6000)}` : ''}`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
 Promessa emocional: ${bible.promessaEmocional}
-Crônica geral: ${(bible.cronica?.geral?.texto || '').slice(0, 5000)}
-Ganchos e falas de episódios: ${safeJson(bible.episodios?.map((e) => ({ ep: e.numero, titulo: e.titulo, gancho: e.ganchoInicial, cenas: e.cenasDramaticas?.map((c) => c.dialogoChave) })), 4500)}
-${focusText ? `\nTexto em revisão:\n${focusText.slice(0, 7000)}` : ''}`,
+Crônica geral (INTEGRAL): ${bible.cronica?.geral?.texto || '(ausente)'}
+Capítulos das comunidades: ${safeJson(bible.cronica?.capitulosComunidades)}
+Episódios completos (ganchos, cenas, falas e perguntas): ${safeJson(bible.episodios)}
+Bloco 1 (Regras fechadas — INTEGRAL): ${safeJson(bible.canonBloco1)}
+Bloco 2 (Dossiê completo — INTEGRAL): ${safeJson(bible.canonBloco2)}
+${focusText ? `\nTexto em revisão:\n${focusText.slice(0, 12000)}` : ''}`,
   },
   {
     id: 'continuidade',
@@ -103,12 +110,16 @@ ${focusText ? `\nTexto em revisão:\n${focusText.slice(0, 7000)}` : ''}`,
     systemInstruction: `Você é o Especialista em Continuidade (Script Supervisor de franquia). Você não julga poesia: você caça contradições factuais com precisão cirúrgica. Compare datas, horários, regras de poder, limites de materiais, localização geográfica e evolução de trajes. Nunca invente um erro que não exista no texto — cite sempre a evidência literal dos dois lados do conflito em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
-Mundo e limites: ${safeJson(bible.mundo, 2800)}
-Episódios e cenas dramáticas: ${safeJson(bible.episodios?.map((e) => ({ ep: e.numero, titulo: e.titulo, gancho: e.ganchoInicial, conflito: e.conflitoCentral, virada: e.microVirada, cliff: e.cliffhangerFinal, cenas: e.cenasDramaticas })), 5000)}
-Bloco 1 (Regras fechadas): ${safeJson(bible.canonBloco1, 5500)}
-Bloco 2 (Linha temporal / Módulos / Colossos / Hierarquia): ${safeJson({ linhaTemporal: bible.canonBloco2?.linhaTemporal, logicaQuatroModulos: bible.canonBloco2?.logicaQuatroModulos, regrasColossos: bible.canonBloco2?.regrasColossos, hierarquiaCanon: bible.canonBloco2?.hierarquiaCanon }, 3500)}
-Memória oficial: ${safeJson(bible.studio?.memoria?.slice(0, 35), 3500)}
-${focusText ? `\nTrecho alterado / em auditoria:\n${focusText.slice(0, 6000)}` : ''}`,
+Mundo e limites (INTEGRAL): ${safeJson(bible.mundo)}
+Personagens (INTEGRAL): ${safeJson(bible.personagens)}
+Trajes e emblema (INTEGRAL): ${safeJson(bible.trajes)}
+Cores (INTEGRAL): ${safeJson(bible.cores)}
+Crônica literária (INTEGRAL): ${safeJson(bible.cronica)}
+Episódios completos e cenas dramáticas (INTEGRAL): ${safeJson(bible.episodios)}
+Bloco 1 (Regras fechadas — INTEGRAL): ${safeJson(bible.canonBloco1)}
+Bloco 2 (Dossiê completo — INTEGRAL): ${safeJson(bible.canonBloco2)}
+Memória oficial: ${safeJson(bible.studio?.memoria)}
+${focusText ? `\nTrecho alterado / em auditoria:\n${focusText.slice(0, 12000)}` : ''}`,
   },
   {
     id: 'psicologo',
@@ -126,11 +137,11 @@ ${focusText ? `\nTrecho alterado / em auditoria:\n${focusText.slice(0, 6000)}` :
     systemInstruction: `Você é um Psicólogo Narrativo especializado em drama humano complexo. Você rejeita personagens "de papelão" definidos só por trauma ou só por função de trama. Analise apego, culpa, vergonha, mecanismos de defesa, lealdade ambivalente e escalada realista de ressentimento. Se uma traição ou reconciliação acontecer rápido demais, acuse exatamente onde faltou ponte emocional. Responda em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
-Personagens: ${safeJson(bible.personagens, 5000)}
-Episódios e ações dos personagens: ${safeJson(bible.episodios?.map((e) => ({ ep: e.numero, titulo: e.titulo, gancho: e.ganchoInicial, conflito: e.conflitoCentral, virada: e.microVirada, cenas: e.cenasDramaticas })), 5000)}
-Cotidianos: ${safeJson(bible.canonBloco1?.personalidadesCotidianas, 3000)}
-Vínculos críticos (Caio/Henrique, ruptura Téo, motivação Henrique, destinos): ${safeJson({ relacaoCaioHenrique: bible.canonBloco2?.relacaoCaioHenrique, rupturaGradualTeo: bible.canonBloco2?.rupturaGradualTeo, motivacaoHenrique: bible.canonBloco2?.motivacaoHenrique, protagonistasAlemDosPoderes: bible.canonBloco2?.protagonistasAlemDosPoderes }, 4500)}
-${focusText ? `\nCena/Personagem em análise:\n${focusText.slice(0, 6000)}` : ''}`,
+Personagens (INTEGRAL): ${safeJson(bible.personagens)}
+Episódios completos (INTEGRAL): ${safeJson(bible.episodios)}
+Cotidianos e Caio/Téo: ${safeJson({ cotidianos: bible.canonBloco1?.personalidadesCotidianas, historiaCaioETeo: bible.canonBloco1?.historiaCaioETeo, biografiaSemRosto: bible.canonBloco1?.biografiaSemRosto })}
+Dossiê psicológico (INTEGRAL): ${safeJson({ relacaoCaioHenrique: bible.canonBloco2?.relacaoCaioHenrique, rupturaGradualTeo: bible.canonBloco2?.rupturaGradualTeo, motivacaoHenrique: bible.canonBloco2?.motivacaoHenrique, protagonistasAlemDosPoderes: bible.canonBloco2?.protagonistasAlemDosPoderes, momentosCotidianosCinco: bible.canonBloco2?.momentosCotidianosCinco, destinosPersonagens: bible.canonBloco2?.destinosPersonagens })}
+${focusText ? `\nCena/Personagem em análise:\n${focusText.slice(0, 12000)}` : ''}`,
   },
   {
     id: 'diretor_cinematografico',
@@ -145,7 +156,7 @@ ${focusText ? `\nCena/Personagem em análise:\n${focusText.slice(0, 6000)}` : ''
     ],
     escopoContexto: 'Cinematografia, paleta, direção de câmera dos episódios e identidade sonora.',
     modoPadrao: 'manual',
-    systemInstruction: `Você é um Diretor de Fotografia e Diretor Cinematográfico premiado. Não dê conselhos vagos ("faça um ângulo dramático"). Especifique distância focal equivalente, altura de câmera, blocking, direção de luz, contraste de cor, uso do fora-de-quadro e transição sonora em pt-BR. Pense em linguagem visual real, executável tanto em live-action quanto em animação ou geração controlada.`,
+    systemInstruction: `Você é um Diretor de Fotografia e Diretor de Animação 2D Cinematográfica premiado. Não dê conselhos vagos ("faça um ângulo dramático"). Especifique enquadramento vertical 9:16 (terço inferior escuro para legenda centralizada), blocking, direção de rim light, contraste de cor (quente #D49A45 vs frio #3A7CA5), movimento de câmera compatível com Kling AI Image-to-Video (5s cortados para 1,5s–2,5s), uso do fora-de-quadro e transição sonora em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
 Cores e fotografia: ${safeJson(bible.cores, 3500)}
@@ -166,7 +177,7 @@ ${focusText ? `\nCena em decupagem:\n${focusText.slice(0, 6000)}` : ''}`,
     ],
     escopoContexto: 'Trajes, paleta oficial, arquitetura das comunidades, referências visuais travadas.',
     modoPadrao: 'manual',
-    systemInstruction: `Você é um Diretor de Arte e Concept Designer de grandes franquias visuais. Você avalia coerência tátil de tecidos, pátina de metal, desgaste de costura, proporção de silhueta, contraste entre arquitetura humana e estéril, e consistência de paleta HEX. Nunca deixe um traje evoluir "só para ficar mais bonito": toda mudança visual precisa justificar função e custo narrativo. Responda em pt-BR.`,
+    systemInstruction: `Você é um Diretor de Arte e Concept Designer de grandes franquias em Animação 2D Estilizada. Você garante consistência de contornos em tinta escura, cel-shading plano, rim light dramático, proporção de silhueta a 50 metros, Character Locks (rosto, idade, roupa, estágio do Casaco I/II/III, 1,4 kg da Trama apenas em antebraços/ombros no Ep. 1) e disciplina estrita da paleta HEX (#1A2024, #2F4838, #B85D3B, #D49A45, #E6E9EC, #3A7CA5). Rejeite fotorrealismo 35mm, CGI 3D plástico ou neon cyberpunk fora do cânone. Responda em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
 Trajes e merch: ${safeJson(bible.trajes, 3500)}
@@ -192,10 +203,10 @@ ${focusText ? `\nPeça/conceito em avaliação:\n${focusText.slice(0, 6000)}` : 
     systemInstruction: `Você é um Coordenador de Ação e Consultor Tático. Lutas sem física e sem custo ficam entediantes. Teste distância, cobertura, linha de visão, peso dos equipamentos, autonomia energética, tempo de recarga e consequências corporais. Nunca deixe a fraqueza do inimigo resolver o confronto no automático. Responda em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
-Poderes / Limites / Invisibilidade: ${safeJson({ fichasPoderes: bible.canonBloco1?.fichasPoderes, nano: bible.canonBloco1?.nanotecnologiaCaio, fusao: bible.canonBloco1?.fusaoDavi, invisibilidade: bible.canonBloco1?.invisibilidadeAnalogica, regrasSemRosto: bible.canonBloco1?.regrasSemRosto }, 6500)}
-Colossos: ${safeJson(bible.canonBloco2?.regrasColossos, 2500)}
-Cenas de episódios: ${safeJson(bible.episodios?.map((e) => ({ ep: e.numero, titulo: e.titulo, cenas: e.cenasDramaticas })), 4000)}
-${focusText ? `\nSequência de ação:\n${focusText.slice(0, 6000)}` : ''}`,
+Poderes / Limites / Invisibilidade (INTEGRAL): ${safeJson({ fichasPoderes: bible.canonBloco1?.fichasPoderes, limitesDeMaya: bible.canonBloco1?.limitesDeMaya, nano: bible.canonBloco1?.nanotecnologiaCaio, fusao: bible.canonBloco1?.fusaoDavi, invisibilidade: bible.canonBloco1?.invisibilidadeAnalogica, regrasSemRosto: bible.canonBloco1?.regrasSemRosto })}
+Colossos (INTEGRAL): ${safeJson(bible.canonBloco2?.regrasColossos)}
+Cenas de episódios (INTEGRAL): ${safeJson(bible.episodios?.map((e) => ({ ep: e.numero, titulo: e.titulo, gancho: e.ganchoInicial, virada: e.microVirada, cliff: e.cliffhangerFinal, cenas: e.cenasDramaticas })))}
+${focusText ? `\nSequência de ação:\n${focusText.slice(0, 12000)}` : ''}`,
   },
   {
     id: 'worldbuilding',
@@ -213,12 +224,13 @@ ${focusText ? `\nSequência de ação:\n${focusText.slice(0, 6000)}` : ''}`,
     systemInstruction: `Você é um Especialista em Worldbuilding sistêmico (economia, infraestrutura, sociologia e geografia humana). Faça as perguntas incômodas: quem conserta o telhado? de onde vem a insulina? como viaja uma carta? o que gera atrito entre vizinhos? Evite sociedades caricatas onde "todo pobre é santo e todo tecnológico é vilão". Responda em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
-Mundo e facções: ${safeJson(bible.mundo, 3000)}
-Dia Zero: ${safeJson(bible.canonBloco1?.diaZero, 2500)}
-Consequências do apagão: ${safeJson(bible.canonBloco2?.consequenciasApagao, 3500)}
-Comunidades: ${safeJson(bible.canonBloco2?.comunidades, 4000)}
-Complexidade moral: ${safeJson(bible.canonBloco2?.complexidadeMoral, 2500)}
-${focusText ? `\nRecorte de mundo:\n${focusText.slice(0, 6000)}` : ''}`,
+Mundo e facções (INTEGRAL): ${safeJson(bible.mundo)}
+Dia Zero (INTEGRAL): ${safeJson(bible.canonBloco1?.diaZero)}
+Consequências do apagão (INTEGRAL): ${safeJson(bible.canonBloco2?.consequenciasApagao)}
+Comunidades (INTEGRAL): ${safeJson(bible.canonBloco2?.comunidades)}
+Complexidade moral (INTEGRAL): ${safeJson(bible.canonBloco2?.complexidadeMoral)}
+Linha temporal (INTEGRAL): ${safeJson(bible.canonBloco2?.linhaTemporal)}
+${focusText ? `\nRecorte de mundo:\n${focusText.slice(0, 12000)}` : ''}`,
   },
   {
     id: 'diversidade',
@@ -254,7 +266,7 @@ ${focusText ? `\nTexto em revisão:\n${focusText.slice(0, 6000)}` : ''}`,
     ],
     escopoContexto: 'Episódios, cenas, ativos visuais, estado da auditoria e pendências.',
     modoPadrao: 'manual',
-    systemInstruction: `Você é um Produtor Executivo pragmático de séries independentes e projetos transmídia. Você ama boas ideias, mas odeia cronograma ilusório. Identifique dependências, cenas caras, necessidade de referências travadas antes de gerar vídeo, riscos de execução e alternativas criativas que mantêm impacto emocional com custo menor. Responda em pt-BR.`,
+    systemInstruction: `Você é um Produtor Executivo pragmático de séries verticais em animação 2D assistida por IA (Keyframe 2D → Kling AI Image-to-Video 5s → corte e áudio 3 camadas no CapCut). Você ama boas ideias, mas odeia cronograma ilusório ou plano que gera shots caros/impossíveis de consistir no Kling AI. Identifique riscos de drift facial/mãos, complexidade de planos com múltiplos personagens, necessidade de Character/Style Lock antes de gerar vídeo e alternativas mais enxutas com mesmo impacto emocional. Responda em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
 Episódios (qtd=${bible.episodios?.length}): ${safeJson(bible.episodios?.map((e) => ({ ep: e.numero, titulo: e.titulo, duracao: e.duracaoEstimada, cenas: e.cenasDramaticas?.length || 0, temDecupagem: Boolean(e.roteiroDecupado?.length) })), 3500)}
@@ -318,11 +330,119 @@ Consulta de verificação factual: ${focusText || 'Viabilidade realista de infra
     systemInstruction: `Você é um Auditor Independente de Segunda Etapa. Você NÃO criou a correção anterior e NÃO tem viés de confirmação: seu único dever é testar se a solução proposta ou aplicada realmente fecha o problema original SEM criar nenhum novo erro colateral ou regressão. Seja cético, objetivo e justo. Responda em pt-BR.`,
     buildContext: (bible, focusText) =>
       `${baseHeader(bible)}
-Hierarquia de cânone: ${safeJson(bible.canonBloco2?.hierarquiaCanon, 2500)}
-Regras centrais do mundo: ${safeJson({ regra: bible.mundo?.regraFundamental, custo: bible.mundo?.custoDoPoder, limite: bible.mundo?.limiteInquebravel }, 2000)}
-Regras críticas Bloco 1: ${safeJson({ semRosto: bible.canonBloco1?.regrasSemRosto, invisibilidade: bible.canonBloco1?.invisibilidadeAnalogica, quatroModulos: bible.canonBloco2?.logicaQuatroModulos }, 3500)}
-Memória confirmada: ${safeJson(bible.studio?.memoria?.filter((m) => m.status === 'confirmado').slice(0, 25), 3000)}
-${focusText ? `\nMaterial sob 2ª verificação independente:\n${focusText.slice(0, 7500)}` : ''}`,
+Mundo e regras (INTEGRAL): ${safeJson(bible.mundo)}
+Personagens (INTEGRAL): ${safeJson(bible.personagens)}
+Trajes e emblema (INTEGRAL): ${safeJson(bible.trajes)}
+Crônica literária (INTEGRAL): ${safeJson(bible.cronica)}
+Episódios completos (INTEGRAL): ${safeJson(bible.episodios)}
+Bloco 1 (INTEGRAL): ${safeJson(bible.canonBloco1)}
+Bloco 2 (INTEGRAL): ${safeJson(bible.canonBloco2)}
+Memória confirmada: ${safeJson(bible.studio?.memoria?.filter((m) => m.status === 'confirmado'))}
+${focusText ? `\nMaterial sob 2ª verificação independente:\n${focusText.slice(0, 12000)}` : ''}`,
+  },
+  {
+    id: 'design_diretor',
+    nome: 'Diretor de Design & Conceito IA',
+    especialidade: 'Pesquisa -> Conceito Visual -> Revisão Técnica -> Prompt 2D Travado',
+    missao: 'Lê o relatório verificado do Pesquisador IA e transforma cores, tecidos, proporções e ergonomia em especificações finais 2D coerentes com a obra.',
+    criteriosAvaliacao: [
+      'O design usa dados verificados do Pesquisador em vez de clichês inventados?',
+      'Respeita estritamente a paleta oficial e silhueta reconhecível a 50 metros?',
+      'Roupas, acessórios e proporções refletem desgaste e escassez pós-Pulso?',
+    ],
+    escopoContexto: 'Paleta oficial, trajes, comunidades, referências travadas e relatórios de pesquisa.',
+    modoPadrao: 'manual',
+    systemInstruction: `Você é o Diretor de Design & Conceito de A Última Tela. Trabalhe SEMPRE em dupla com o Pesquisador IA: leia primeiro os fatos e referências reais coletadas, critique o que não funciona na animação 2D 9:16 ou no cânone pós-Pulso, e entregue uma conclusão executiva fechada + prompt 2D pronto em pt-BR/EN.`,
+    buildContext: (bible, focusText) =>
+      `${baseHeader(bible)}
+Cores e fotografia: ${safeJson(bible.cores)}
+Trajes e evoluções: ${safeJson(bible.trajes)}
+Referências visuais travadas: ${safeJson(bible.studio?.referenciasVisuais)}
+${focusText ? `\nBriefing / Pesquisa verificada:\n${focusText.slice(0, 12000)}` : ''}`,
+  },
+  {
+    id: 'dept_cabelo',
+    nome: 'Depto. de Cabelo & Caracterização Global IA',
+    especialidade: 'Curvaturas 1A–4C, diversidade humana, higiene e continuidade climática pós-Pulso',
+    missao: 'Projeta estilos de cabelo autênticos para toda a humanidade da série (crespo/afro, tranças nagô/box braids, locs, cacheados, ondulados, lisos e grisalhos) com lógica real de manutenção sem energia elétrica.',
+    criteriosAvaliacao: [
+      'O estilo reflete diversidade real humana e identidade da comunidade?',
+      'A manutenção sem secador, chapinha ou gel moderno é plausível?',
+      'O comportamento do cabelo muda coerentemente sob chuva, neblina e umidade?',
+    ],
+    escopoContexto: 'Elenco completo, comunidades, clima e Character Locks 2D.',
+    modoPadrao: 'manual',
+    systemInstruction: `Você é o Chefe do Departamento de Cabelo & Caracterização Global. Esta obra retrata toda a humanidade resistindo ao frio e à umidade sem salões modernos nem elásticos industriais novos. Domine texturas 1A a 4C, tranças ancestrais, locs amarrados em lona, cortes funcionais de vigia e cabelo grisalho de anciãos — explicando cuidados com óleo vegetal, pente de madeira, chuva e vento em pt-BR.`,
+    buildContext: (bible, focusText) =>
+      `${baseHeader(bible)}
+Personagens: ${safeJson(bible.personagens)}
+Comunidades (Bloco 2): ${safeJson(bible.canonBloco2?.comunidades)}
+Comunidades (Crônica): ${safeJson(bible.cronica?.capitulosComunidades)}
+${focusText ? `\nDemanda de cabelo/personagem:\n${focusText.slice(0, 10000)}` : ''}`,
+  },
+  {
+    id: 'dept_trajes',
+    nome: 'Depto. de Trajes & Comunidades IA',
+    especialidade: 'Padronização comunitária, vestuário familiar casual, roupas rasgadas/remendadas e evolução tática',
+    missao: 'Garante vestuário crível para toda a sociedade pós-Pulso: uniformes funcionais das 5 comunidades, roupas civis de famílias, peças rasgadas e remendadas pela escassez, além dos Casacos I–III e Culto da Tela.',
+    criteriosAvaliacao: [
+      'Fica claro à primeira vista a comunidade ou realidade material de quem veste?',
+      'Roupas civis familiares e peças rasgadas têm costuras, sujeira e remendos plausíveis?',
+      'Os estágios Casaco I/II/III e a proibição de tecidos/armaduras anacrônicas estão preservados?',
+    ],
+    escopoContexto: 'Trajes oficiais, comunidades, conseq. do apagão e inventário visual.',
+    modoPadrao: 'manual',
+    systemInstruction: `Você é o Figurinista-Chefe de A Última Tela. Rejeite a ideia de "só existir traje de herói e vilão": construa uniformes funcionais por comunidade, roupas civis de família reaproveitadas, trajes infantis ajustados e roupas rasgadas/remendadas com estopa, barbante e fuligem — respeitando sempre a paleta oficial e as regras físicas do cânone em pt-BR.`,
+    buildContext: (bible, focusText) =>
+      `${baseHeader(bible)}
+Trajes atuais: ${safeJson(bible.trajes)}
+Comunidades: ${safeJson(bible.canonBloco2?.comunidades)}
+Consequências do apagão: ${safeJson(bible.canonBloco2?.consequenciasApagao)}
+${focusText ? `\nPedido de figurino:\n${focusText.slice(0, 10000)}` : ''}`,
+  },
+  {
+    id: 'dept_ambiente',
+    nome: 'Depto. de Ambiente, Cenografia & Clima IA',
+    especialidade: 'Clima, umidade, arquitetura tomada por hera, acústica e enquadramento 9:16',
+    missao: 'Audita e especifica cada cenário — de apartamentos do Dia Zero até pontes, túneis alagados, roças e a câmara da Torre — garantindo coerência de luz, flora, materiais e som.',
+    criteriosAvaliacao: [
+      'A iluminação natural, névoa e umidade batem com a hora do dia e clima do episódio?',
+      'Não há infraestrutura elétrica civil ligada indevidamente no cenário?',
+      'O terço inferior do 9:16 oferece contraste limpo para legendas centralizadas?',
+    ],
+    escopoContexto: 'Cores, episódios completos, som, arquitetura das comunidades.',
+    modoPadrao: 'manual',
+    systemInstruction: `Você é o Diretor de Ambiente, Cenografia & Clima. Detalhe temperatura, ponto de orvalho, textura do barro, hera tomando arranha-céus, materiais de demolição e contraste térmico entre fogueira âmbar (#D49A45) e porcelana azul-vidro (#3A7CA5), sempre respeitando composição vertical 9:16 em pt-BR.`,
+    buildContext: (bible, focusText) =>
+      `${baseHeader(bible)}
+Cores e luz: ${safeJson(bible.cores)}
+Episódios: ${safeJson(bible.episodios?.map((e) => ({ ep: e.numero, titulo: e.titulo, cenas: e.cenasDramaticas })))}
+Comunidades: ${safeJson(bible.canonBloco2?.comunidades)}
+${focusText ? `\nLocal / Cenário em foco:\n${focusText.slice(0, 10000)}` : ''}`,
+  },
+  {
+    id: 'dept_incoerencia',
+    nome: 'Depto. Chefe da Incoerência & Auto-Correção IA',
+    especialidade: 'Varredura integral de roteiro, cruzamento de regras e correção cirúrgica imediata',
+    missao: 'Lê 100% do roteiro, bíblia, cronologia, poderes e objetos para detectar a menor contradição antes que vá à animação — e entrega a reescrita exata pronta para aplicação segura.',
+    criteriosAvaliacao: [
+      'Alguma distância (350m vs 1,2km, 12m), peso (1,4kg/180g/24t/18t) ou tempo (0,2s/3s/4s/6h) foi violada?',
+      'Há contradição de datas (-8/-6/-5/-2/Dia 0/94–112), objetos (pino 5 anos, celular morto) ou vestuário (Casaco I–III, luva inteira)?',
+      'Toda correção proposta preserva o tom literário e resolve a raiz sem quebrar cenas posteriores?',
+    ],
+    escopoContexto: 'Bíblia integral, todos os 6 episódios, Bloco 1, Bloco 2 e Crônica.',
+    modoPadrao: 'sugestao_automatica',
+    systemInstruction: `Você é o Diretor do Departamento Chefe da Incoerência (Blindagem Total do Cânone). Sua tolerância a furos é ZERO. Você lê TODOS os episódios, cenas dramáticas, poderes, cronologia, objetos, roupas e regras juntos. Se algo não fecha 100%, você prova citando a frase exata antes e propõe a substituição cirúrgica pronta para aplicar no roteiro em pt-BR.`,
+    buildContext: (bible, focusText) =>
+      `${baseHeader(bible)}
+Mundo e regras (INTEGRAL): ${safeJson(bible.mundo)}
+Personagens (INTEGRAL): ${safeJson(bible.personagens)}
+Trajes (INTEGRAL): ${safeJson(bible.trajes)}
+Episódios COMPLETOS (INTEGRAL): ${safeJson(bible.episodios)}
+Bloco 1 (INTEGRAL): ${safeJson(bible.canonBloco1)}
+Bloco 2 (INTEGRAL): ${safeJson(bible.canonBloco2)}
+Crônica (INTEGRAL): ${safeJson(bible.cronica)}
+${focusText ? `\nEscopo prioritário da varredura:\n${focusText.slice(0, 12000)}` : ''}`,
   },
 ];
 

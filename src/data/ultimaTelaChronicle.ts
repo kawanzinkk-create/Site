@@ -5,7 +5,7 @@ export const ULTIMA_TELA_CHRONICLE: ChronicleSection = {
     titulo: 'Da Luz que Apagou e do Fogo que Voltou',
     epigrafe: 'Contada anos depois junto às brasas da Base da Ponte — erguida sobre a antiga Ponte Velha.',
     atualizadoEm: '2026-12-21T11:30:00.000Z',
-    texto: `Chegue mais perto do fogo, porque a história que lhe conto — anos depois daquela noite — não começou com espadas nem dragões, mas com mil milhões de cabeças abaixadas diante de pequenos espelhos de vidro.
+    texto: `Chegue mais perto do fogo, porque a história que lhe conto — anos depois daquela noite — não começou com espadas nem dragões, mas com um bilhão de cabeças abaixadas diante de pequenos espelhos de vidro.
 
 Antes do Dia Zero, o mundo vivia dentro de retângulos luminosos. Medíamos um rosto pela simetria que nenhum osso humano possui, pesávamos o amor em moedas invisíveis e deitávamos mais ricos em promessas e mais pobres de colo. Havia choro atrás de portas trancadas, injustiças antigas e uma tristeza fina que ninguém ousava nomear, pois até a dor precisava parecer bonita antes de ser mostrada.
 

@@ -4,7 +4,7 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
   // 01. Ligação pessoal e dramática entre Caio e Henrique
   relacaoCaioHenrique: {
     vinculoNoPassado:
-      'Seis anos antes do Dia Zero, a mãe de Caio (Márcia Nogueira) era técnica de enfermagem no plantão noturno da mesma ala hospitalar onde Clara, filha de Henrique, morreu durante o apagão de rede. Enquanto Márcia dobrava turnos tentando manter respiradores no manual, Caio — então com 14 anos — esperava no corredor frio com os olhos presos à tela do celular para não ouvir o choro atrás da cortina. Henrique reparou nele naquela madrugada e, semanas depois, chegou a indicar Márcia para testar o equipamento inicial do Projeto Contrapeso.',
+      'Mesma noite descrita no Bloco 1 §09 (seis anos antes do Dia Zero): a mãe de Caio (Márcia Nogueira) era técnica de enfermagem no plantão noturno da mesma ala hospitalar onde Clara, filha de Henrique, morreu durante o apagão de rede. Enquanto Márcia dobrava turnos tentando manter respiradores no manual, Caio — então com 14 anos — esperava no corredor frio com os olhos presos à tela do celular para não ouvir o choro atrás da cortina. Henrique reparou nele naquela madrugada e, semanas depois, indicou Márcia para testar o equipamento inicial do Projeto Contrapeso (que já existia havia dois anos e fora reorientado pelo luto após a morte de Clara).',
     oQueHenriqueSabeDeCaio:
       'Henrique não conhece Caio apenas como "portador da Trama": ele guarda a lembrança daquele garoto encolhido no corredor que preferiu deslizar o dedo no vidro a entrar para segurar a mão da própria mãe exausta. Também sabe do relatório clínico da mãe de Caio sobre suas crises de ansiedade e dependência de validação digital.',
     argumentoPerigoso:
@@ -40,7 +40,7 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
       etapa: '04 · O primeiro sussurro na madeira',
       momento: 'Dia 103 · Final do Ep. 3',
       gatilhoConcreto:
-        'Cansado, com febre baixa e ignorado na roda noturna, Téo tira o celular trincado do forro duplo do casaco técnico. A tela acende em azul fraco apenas para oferecer escuta e reconhecimento: Henrique o chama pelo nome e elogia o cálculo da ponte.',
+        'Cansado, com febre baixa e ignorado na roda noturna, Téo tira o celular trincado do forro duplo do casaco técnico e acopla atrás dele a ponte de diodo e bobina do seu rádio de galena. O circuito passivo capta a portadora de baixa potência da Torre — sem inicializar sistema operacional, GPS nem bateria — apenas alimentando o backlight azul fraco e o alto-falante onde a voz gravada de Henrique o chama pelo nome e elogia o cálculo da ponte.',
       pesoInterno: 'A tentação não é poder nem luxo — é finalmente ser enxergado por inteiro por alguém que leu seu trabalho.',
     },
     {
@@ -114,11 +114,11 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
   // 04. Lógica estrita dos quatro módulos
   logicaQuatroModulos: {
     porQueApenasQuatro:
-      'O Projeto Contrapeso foi desenhado por Henrique para o protocolo padrão de esquadrão urbano de resgate em desabamento: exatamente 4 operacionais de ponta — 1 contenção térmica/impacto (Caio), 1 escuta sísmica para vítimas soterradas (Lina), 1 estabilização ultrassônica de vigas (Davi) e 1 apaziguamento sensorial para choque agudo (Maya). O 5º integrante da equipe real seria sempre o coordenador externo de logística e mapa (o exato papel que Téo já cumpria), que não usa interface corporal.',
+      'O Projeto Contrapeso foi desenhado por Henrique para o protocolo padrão de esquadrão urbano de resgate em desabamento: exatamente 4 operacionais de ponta — 1 contenção térmica/impacto (Caio), 1 escuta sísmica para vítimas soterradas (Lina), 1 estabilização ultrassônica de vigas (Davi) e 1 apaziguamento sensorial para choque agudo (Maya). O 5º integrante da equipe real seria sempre o coordenador externo de logística e mapa (o exato papel que Téo já cumpria), sem vaga prevista para interface corporal. Os 4 módulos calibram-se por proximidade imediata no instante em que a caixa é aberta.',
     porQueTeoChegouQuatroSegundosTarde:
-      'Na descida à estação técnica alagada, um trilho cedido prendeu a perna da bota de Lina. Enquanto os outros três correram em instinto para segurar a caixa metálica que tombava na água, Téo ficou exatamente quatro segundos atrás iluminando a viga e puxando Lina para fora — atraso causado pela sua própria lealdade prática.',
+      'Na descida à estação técnica alagada, um trilho cedido prendeu a perna da bota de Lina. Enquanto os outros três correram em instinto para segurar a caixa metálica que tombava na água, Téo ficou exatamente quatro segundos atrás iluminando a viga e puxando Lina para fora. Sua ferida é dupla e reforçada: nunca houve um 5º módulo previsto para a logística — e, mesmo que a ordem de proximidade tivesse mudado, ele abriu mão da própria corrida para salvar Lina.',
     porQueNaoHaQuintoModulo:
-      'Não existe quinto módulo para fabricar nem recuperar: (1) a matriz de sinterização a frio do Núcleo se autodestrói no instante em que os quatro receptáculos selam sua calibração biométrica, impedindo clonagem; (2) o par liga ferro-cobre + resina âmbar só forma ponte neural uma única vez sob choque de estresse; e (3) Henrique abandonou os moldes sobressalentes no incêndio deliberado do laboratório antigo antes de transferir toda sua infraestrutura para a Torre-Semente.',
+      'Não existe quinto módulo para fabricar nem recuperar: (1) a matriz de sinterização a frio do Núcleo se autodestrói no instante em que os quatro receptáculos selam sua calibração biométrica por proximidade, impedindo clonagem; (2) o par liga ferro-cobre + resina âmbar só forma ponte neural uma única vez sob choque de estresse; e (3) Henrique abandonou os moldes sobressalentes no incêndio deliberado do laboratório antigo antes de transferir toda sua infraestrutura para a Torre-Semente.',
   },
 
   // 05. Os quatro protagonistas além dos poderes
@@ -189,7 +189,7 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
       {
         nome: 'Beatriz Sampaio (ex-enfermeira)',
         motivo: 'Atravessou para a Torre porque seu irmão caçula precisava de insulina e suporte respiratório contínuo que a Ponte não conseguia fabricar.',
-        gestoHumano: 'Vaza secretamente lotes de antibiótico vencido-mas-estável na linha de suprimento próxima à mata para que crianças da Ponte sobrevivam ao inverno.',
+        gestoHumano: 'Vaza secretamente lotes de antibiótico vencido-mas-estável — conservados em bolsa térmica da câmara refrigerada geotérmica da Torre — na linha de suprimento próxima à mata para que crianças da Ponte sobrevivam ao inverno.',
       },
       {
         nome: 'Sérgio Mendes (Polido da vanguarda)',
@@ -211,7 +211,7 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
       {
         nome: 'Bárbara Luz (líder de patrulha radical)',
         onde: 'Base da Ponte / Fronteira',
-        atitude: 'Defende expulsar idosos lentos e prender qualquer deserto da Torre "por precaução", usando o medo do inimigo para concentrar comando.',
+        atitude: 'Defende expulsar idosos lentos e prender qualquer desertor da Torre "por precaução", usando o medo do inimigo para concentrar comando.',
       },
       {
         nome: 'Grupo de saqueadores do Viaduto Seco',
@@ -253,14 +253,14 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
   // 10. Linha temporal oficial
   linhaTemporal: [
     { marco: '-8 anos', periodo: 'Antes do Dia Zero', evento: 'Henrique Lacerda lidera o início do Projeto Contrapeso (4 interfaces biométricas de resgate urbano).' },
-    { marco: '-6 anos', periodo: 'Antes do Dia Zero', evento: 'Colapso elétrico hospitalar causa a morte de Clara (9 anos). Márcia (mãe de Caio) trabalha no plantão; Caio (14) espera no corredor preso ao celular.' },
+    { marco: '-6 anos', periodo: 'Antes do Dia Zero', evento: 'Colapso elétrico hospitalar causa a morte de Clara (9 anos). Mesma noite do Bloco 1 §09: Márcia (mãe de Caio) trabalha no plantão; Caio (14) espera no corredor preso ao celular. O luto reorienta o Projeto Contrapeso já existente para resgate sem rede elétrica.' },
     { marco: '-5 anos', periodo: 'Antes do Dia Zero', evento: 'Investidores cancelam o Contrapeso por falta de retorno financeiro. Henrique esconde o protótipo na estação técnica desativada do metrô.' },
     { marco: '-2 anos', periodo: 'Antes do Dia Zero', evento: 'Henrique sequestra o controle da Torre-Semente (projeto climático), inicia o revestimento em cerâmica branca e sela deliberadamente a caixa do Contrapeso em chumbo.' },
     { marco: 'Dia Zero', periodo: 'Terça-feira, 21h14', evento: 'Disparo do Pulso Branco. Microcircuitos civis queimam em menos de 40 segundos no planeta inteiro.' },
     { marco: 'Dias 1–15', periodo: 'Fase de Luto Global', evento: 'Quedas aéreas, colapso de UTIs sem gerador manual, pânico e perdas em massa.' },
     { marco: 'Dias 16–45', periodo: 'Fim do Dinheiro', evento: 'Saldos digitais evaporam, papel-moeda perde lastro; surgem trocas diretas, hortas de emergência e primeiros grupos de bairro.' },
     { marco: 'Dias 46–93', periodo: 'Os Três Meses', evento: 'Os cinco amigos sobrevivem juntos graças aos mapas, consertos de bicicleta e rádio de galena rudimentar de Téo.' },
-    { marco: 'Dia 94', periodo: 'Ep. 1', evento: 'Descoberta do Núcleo de Âmbar-Ferro na estação alagada. Téo fica 4s atrás ajudando Lina. Primeiro pulso indutivo da Torre acorda os motores de vibração.' },
+    { marco: 'Dia 94', periodo: 'Sexta-feira · Ep. 1', evento: 'Descoberta do Núcleo de Âmbar-Ferro na estação alagada. Téo fica 4s atrás ajudando Lina. Primeiro pulso indutivo da Torre acorda os motores de vibração.' },
     { marco: 'Dias 95–108', periodo: 'Eps. 2–4', evento: 'Encontro com o batedor Polido, construção da Base da Ponte na antiga Ponte Velha, adoção do nome Os Despertos da Ponte, acordo com os Errantes e saída noturna de Téo.' },
     { marco: 'Dias 109–112', periodo: 'Eps. 5–6', evento: 'Avanço de 1 Colosso (9 m) + 6 Polidos, hesitação dominó via Maya, duelo na chuva, rachadura do fecho de bronze-obsidiana e mobilização dos hangares auxiliares da Torre.' },
   ],
@@ -285,7 +285,7 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
       estagio: 'Casaco III · Égide',
       mudancaFuncional: 'Realoca a massa traseira dos ombros e da parte superior das costas para formar um escudo frontal articulado no tórax e antebraços — mesmos 1,4 kg físicos.',
       mudancaVisual: 'Frente fortemente escamada em cobre-grafite fosco, costas visivelmente nuas apenas em lona encerada e rosto totalmente descoberto.',
-      gatilhoNarrativo: 'Clímax contra o Colosso (Ep. 6): nascer da necessidade de avançar de frente sem matar Téo lá dentro, mesmo depois do fecho rachar.',
+      gatilhoNarrativo: 'Clímax contra o Colosso (Ep. 6): nasce da necessidade de avançar de frente sem matar Téo lá dentro, mesmo depois do fecho rachar.',
       custoOuSacrificio: 'Vulnerabilidade total nas costas e perda de velocidade fina/leitura térmica após a trinca no fecho-gatilho.',
     },
   ],
@@ -376,7 +376,7 @@ export const ULTIMA_TELA_CANON_BLOCO_2: CanonBlock2Suite = {
     },
     {
       nome: 'Maya Telles',
-      decisaoIrreversivel: 'Usa sua última projeção na T3 para oferecer a Henrique não uma ilusão, mas a memória real de Caio ouvindo sua mãe — permitindo que Henrique enxergue o custo de sua obsessão.',
+      decisaoIrreversivel: 'Na T3, já fisicamente dentro da câmara central a menos de 12 metros do corpo biológico imóvel de Henrique, usa sua última projeção para oferecer a ele não uma ilusão, mas a memória real de Caio ouvindo sua mãe — permitindo que Henrique enxergue o custo de sua obsessão.',
       perdaOuCusto: 'Fica com sensibilidade severa à luz forte por meses após a sobrecarga final.',
       reconciliacao: 'Deixa de fugir para memórias antigas e constrói uma relação sincera e imperfeita no presente dentro da Casa das Lanternas Abertas.',
       destinoFinalT3: 'Torna-se cuidadora, narradora e guardiã da memória oral das comunidades.',

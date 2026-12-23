@@ -51,22 +51,28 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Instalar dependências do projeto
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
-
-      - name: Instalar Chromium e dependências do sistema (Playwright)
-        run: npx playwright install --with-deps chromium
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
 
       - name: Preparar diretórios de saída
         run: mkdir -p audit-results/logs audit-results/data audit-results/report audit-results/screenshots/real
 
+      - name: Instalar dependências do projeto (bun.lock congelado)
+        run: |
+          set -o pipefail
+          bun install --frozen-lockfile 2>&1 | tee audit-results/logs/install.log
+
+      - name: Instalar Chromium e dependências do sistema (Playwright)
+        run: |
+          set -o pipefail
+          npx playwright install --with-deps chromium 2>&1 | tee audit-results/logs/playwright-install.log
+
       - name: Gerar build de produção isolado (vite build)
-        run: npm run build 2>&1 | tee audit-results/logs/build.log
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee audit-results/logs/build.log
 
       - name: Executar auditoria visual e funcional (6 dimensões)
         id: run_audit
@@ -76,13 +82,20 @@ jobs:
 
       - name: Consolidar relatórios HTML/JSON e Contact Sheet PNG
         if: always()
-        run: node audit/visual/build-artifacts.mjs 2>&1 | tee audit-results/logs/report-builder.log
+        run: |
+          set -o pipefail
+          mkdir -p audit-results/logs audit-results/data audit-results/report audit-results/screenshots/real
+          node audit/visual/build-artifacts.mjs 2>&1 | tee audit-results/logs/report-builder.log
 
       - name: Empacotar artefato ZIP completo
         if: always()
         run: |
+          mkdir -p audit-results/logs audit-results/data audit-results/report audit-results/screenshots/real
           if ! command -v zip >/dev/null 2>&1; then
             sudo apt-get update -y && sudo apt-get install -y zip
+          fi
+          if [ -z "$(find audit-results -type f 2>/dev/null | head -n 1)" ]; then
+            echo "Nenhum artefato gerado pelas etapas anteriores." > audit-results/logs/empty-run.txt
           fi
           rm -f canone-visual-audit.zip
           (cd audit-results && zip -r ../canone-visual-audit.zip . -x "playwright-temp/*")

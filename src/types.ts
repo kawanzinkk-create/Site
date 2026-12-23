@@ -1,4 +1,5 @@
 import type { GovernanceRecord, GovernanceTransitionLog } from './utils/governance';
+import type { CentralIntegridadeState } from './utils/centralIntegridadeTypes';
 
 export type TonePreset =
   | 'fantasia-epica'
@@ -21,6 +22,8 @@ export type PillarKey =
   | 'visao'
   | 'cronica'
   | 'canon'
+  | 'integridade'
+  | 'incoerencia'
   | 'auditor'
   | 'mundo'
   | 'personagens'
@@ -29,6 +32,8 @@ export type PillarKey =
   | 'episodios'
   | 'som'
   | 'prompts'
+  | 'departamentos'
+  | 'trailer'
   | 'sala'
   | 'lab_personagens'
   | 'lab_visual'
@@ -466,6 +471,11 @@ export type AgentId =
   | 'psicologo'
   | 'diretor_cinematografico'
   | 'diretor_arte'
+  | 'design_diretor'
+  | 'dept_cabelo'
+  | 'dept_trajes'
+  | 'dept_ambiente'
+  | 'dept_incoerencia'
   | 'acao'
   | 'worldbuilding'
   | 'diversidade'
@@ -801,6 +811,10 @@ export interface FranchiseStudioState {
     records: GovernanceRecord[];
     transitions: GovernanceTransitionLog[];
   };
+  centralIntegridade?: CentralIntegridadeState;
+  pesquisasDesign?: DesignResearchPacket[];
+  varredurasIncoerencia?: IncoherenceSweepReport[];
+  trailerProjeto?: TrailerProjectConfig;
 }
 
 // ===== PROTOCOLO OBRIGATÓRIO DE VALIDAÇÃO FUNCIONAL =====
@@ -864,3 +878,185 @@ export interface ValidationSuiteRun {
   resultados: ValidationTestResult[];
   auditoriaFinal?: IndependentFinalAudit;
 }
+
+// ===== ESTÚDIO MULTI-DEPARTAMENTOS, INCOERÊNCIA ZERO & TRAILER 9:16 =====
+
+export type DepartmentDiscipline =
+  | 'design'
+  | 'cabelo'
+  | 'trajes'
+  | 'ambiente'
+  | 'personagens'
+  | 'som'
+  | 'tecnologia'
+  | 'incoerencia';
+
+export interface FullCastMember {
+  id: string;
+  nome: string;
+  idadeAparente: string;
+  categoria: 'protagonista' | 'antagonista' | 'aliado_comunidade' | 'culto_desertores' | 'civil_antagonico' | 'memoria_nucleo';
+  comunidadeOuAfiliacao: string;
+  papelNarrativo: string;
+  apareceNosEpisodios: string[];
+  cabeloId: string;
+  trajeIds: string[];
+  tracosFisicosERosto: string;
+  feridaOuMotivacao: string;
+  estadoCronologico: string;
+  corAssinaturaHex: string;
+  promptVisualLock2D: string;
+}
+
+export interface HairStyleProfile {
+  id: string;
+  nomeEstilo: string;
+  curvaturaTextura: '1A-1C Liso' | '2A-2C Ondulado' | '3A-3C Cacheado' | '4A-4C Crespo' | 'Grisalho / Misto';
+  origemHumanaEComunidade: string;
+  personagensAssociados: string[];
+  manutencaoPosPulso: string;
+  efeitoClimaEUmidade: string;
+  significadoCulturalOuTatico: string;
+  paletaTomHex: string[];
+  promptKling2D: string;
+}
+
+export type WardrobeCategory =
+  | 'padronizado_comunidade'
+  | 'casual_familiar'
+  | 'rasgado_remendado'
+  | 'heroico_evolucao'
+  | 'torre_antagonista';
+
+export interface WardrobeSpecItem {
+  id: string;
+  nome: string;
+  categoria: WardrobeCategory;
+  comunidadeOuUso: string;
+  quemVeste: string[];
+  aparenciaEMateriais: string;
+  desgasteERemendos: string;
+  climaEFuncionalidade: string;
+  paletaHex: string[];
+  regraContinuidade: string;
+  promptKling2D: string;
+}
+
+export interface EnvironmentSpecItem {
+  id: string;
+  nome: string;
+  episodiosRelacionados: string[];
+  climaUmidadeTemperatura: string;
+  iluminacaoEPaletaHex: string[];
+  arquiteturaEMateriais: string;
+  floraHeraERetomada: string;
+  acusticaESilencio: string;
+  regraTercoInferior9x16: string;
+  elementosProibidos: string[];
+  promptCenario2D: string;
+}
+
+export interface DesignResearchPacket {
+  id: string;
+  criadoEm: string;
+  departamento: Exclude<DepartmentDiscipline, 'incoerencia'>;
+  pedido: string;
+  temaPesquisa: string;
+  executionMode?: string;
+  modeNotice?: string;
+  pesquisaVerificada: {
+    sintese: string;
+    fatosReais: Array<{ fato: string; aplicacaoNaObra: string; fonte: string }>;
+    coresReferenciasHex: string[];
+    fontesWeb: ResearchSource[];
+    groundingAtivo: boolean;
+  };
+  parecerDesign: {
+    decisaoEstetica: string;
+    especificacaoDetalhada: string;
+    coerenciaComPaletaECanone: string;
+    alertasEvitados: string[];
+  };
+  revisaoFinal: {
+    aprovadoPorContinuidadeEDiversidade: boolean;
+    conclusaoExecutiva: string;
+    promptPronto2D: string;
+  };
+}
+
+export interface IncoherencePatchProposal {
+  id: string;
+  titulo: string;
+  categoria: 'cronologia' | 'poder_limite' | 'tecnologia_pulso' | 'personagem' | 'traje_cabelo_ambiente' | 'tom_pov';
+  gravidade: 'alta' | 'media' | 'baixa';
+  episodioOuAlvo: string;
+  targetPath: {
+    tipo: 'episodio_campo' | 'episodio_cena_campo' | 'mundo_campo' | 'personagem_campo' | 'traje_campo' | 'episodio_cena_dramatica' | 'cronica_geral' | 'prompt_campo';
+    episodioNumero?: number;
+    cenaIndice?: number;
+    campo: string;
+    alvoNome?: string;
+  };
+  regraCanonicaViolada: string;
+  evidenciaTextoAntes: string;
+  textoCorrigidoProposto: string;
+  impactoEmOutrasCenas: string;
+  aplicada?: boolean;
+  aplicadaEm?: string;
+}
+
+export interface IncoherenceSweepReport {
+  id: string;
+  executadoEm: string;
+  modeloUsado: string;
+  executionMode?: string;
+  modeNotice?: string;
+  varreduraDeterministicaAchados: number;
+  statusGeral: 'BLINDADO_100' | 'PENDENCIAS_CORRIGIVEIS' | 'CRITICO_BLOQUEADO';
+  diagnosticoCompleto: string;
+  chatAgentesIncoerencia: Array<{
+    agente: string;
+    papel: string;
+    veredito: string;
+    pontosChecados: string;
+  }>;
+  propostasCorrecao: IncoherencePatchProposal[];
+}
+
+export type TrailerVisualPreset =
+  | 'glitch_cell_1pct'
+  | 'blackout_skyline'
+  | 'moss_bridge_dawn'
+  | 'campfire_circle'
+  | 'subway_lead_case'
+  | 'nanomesh_awaken'
+  | 'four_seconds_late'
+  | 'porcelain_tower_ring'
+  | 'split_amber_blue'
+  | 'colosso_silhouette';
+
+export interface TrailerSceneClip {
+  id: string;
+  ordem: number;
+  titulo: string;
+  ato: string;
+  duracaoSeg: number;
+  narracao: string;
+  legendaCurta: string;
+  palavraDestaque: string;
+  visualPreset: TrailerVisualPreset;
+  assetImageUrl?: string;
+  paletaDominanteHex: string[];
+  somCamada: 'silencio_1s' | 'fogueira_violao' | 'subgrave_torre' | 'estalo_metal_trama' | 'toque_notificacao_400';
+  cameraMovimento: 'push_in' | 'pan_vertical' | 'split_screen' | 'shake_impact' | 'slow_zoom_out';
+  promptKeyframe2D: string;
+}
+
+export interface TrailerProjectConfig {
+  id: string;
+  titulo: string;
+  formato: '9:16 Vertical (1080x1920)';
+  atualizadoEm: string;
+  clips: TrailerSceneClip[];
+}
+

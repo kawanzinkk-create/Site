@@ -8,6 +8,7 @@ import { PromptsView } from './components/PromptsView';
 import { IntelligenceHubView } from './components/IntelligenceHubView';
 import { HomeView } from './components/HomeView';
 import { SettingsDrawer } from './components/SettingsDrawer';
+import { AgentsWhatsAppLiveRoom } from './components/AgentsWhatsAppLiveRoom';
 import { EXAMPLE_BIBLE } from './data/exampleBible';
 import { ULTIMA_TELA_BIBLE } from './data/ultimaTelaBible';
 import {
@@ -579,6 +580,13 @@ export default function App() {
               setActiveView('estudio');
               setComposerOpen(false);
             }}
+          />
+        )}
+
+        {activeView === 'agentes_chat' && (
+          <AgentsWhatsAppLiveRoom
+            bible={activeBible}
+            onUpdateBible={handleUpdateBible}
           />
         )}
       </main>

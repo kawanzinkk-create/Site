@@ -1,20 +1,503 @@
 {
   "usage": {
-    "totalChamadas": 19,
-    "cacheHits": 9,
-    "erros": 1,
+    "totalChamadas": 28,
+    "cacheHits": 11,
+    "erros": 7,
     "retries": 4,
-    "tokensEstimadosTotal": 40423,
-    "ultimaChamadaEm": "2026-12-21T19:59:23.248Z",
+    "tokensEstimadosTotal": 47700,
+    "ultimaChamadaEm": "2026-12-23T11:07:11.559Z",
     "porAgente": {
       "diretor_cinematografico": 1,
       "psicologo": 2,
-      "continuidade": 2,
+      "continuidade": 8,
       "auditor_independente": 1,
-      "validacao": 13
+      "validacao": 16
     }
   },
   "activityLog": [
+    {
+      "id": "act-1798024044637-m7nf",
+      "timestamp": "2026-12-23T11:07:24.637Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1798024042912-t8yc",
+      "timestamp": "2026-12-23T11:07:22.912Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 0 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798024042747-2ypr",
+      "timestamp": "2026-12-23T11:07:22.747Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 4→3 alertas, 2 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798024031969-96yb",
+      "timestamp": "2026-12-23T11:07:11.969Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798024031848-lvpm",
+      "timestamp": "2026-12-23T11:07:11.848Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798024031596-f8b0",
+      "timestamp": "2026-12-23T11:07:11.596Z",
+      "franchiseId": "test-429-1798024031507",
+      "tipo": "agente",
+      "autor": "Especialista em Continuidade (Fallback Local)",
+      "descricao": "Fallback imediato após limite de cota (HTTP 429): 2 achados gerados localmente."
+    },
+    {
+      "id": "act-1798024008371-vbe4",
+      "timestamp": "2026-12-23T11:06:48.371Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1798024006649-n3q2",
+      "timestamp": "2026-12-23T11:06:46.649Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 0 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798024006487-qc8f",
+      "timestamp": "2026-12-23T11:06:46.487Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 4→3 alertas, 2 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798024004758-0gsk",
+      "timestamp": "2026-12-23T11:06:44.758Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798024004623-ixu0",
+      "timestamp": "2026-12-23T11:06:44.624Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798023899240-3zsf",
+      "timestamp": "2026-12-23T11:04:59.240Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 8→3 alertas, 5 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798023781891-5jfq",
+      "timestamp": "2026-12-23T11:03:01.891Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 0 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798023781726-2ro3",
+      "timestamp": "2026-12-23T11:03:01.726Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 4→3 alertas, 2 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798023777807-56zp",
+      "timestamp": "2026-12-23T11:02:57.807Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798023777678-nsxm",
+      "timestamp": "2026-12-23T11:02:57.678Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798023777410-1a7j",
+      "timestamp": "2026-12-23T11:02:57.410Z",
+      "franchiseId": "test-429-1798023777340",
+      "tipo": "agente",
+      "autor": "Especialista em Continuidade (Fallback Local)",
+      "descricao": "Fallback imediato após limite de cota (HTTP 429): 2 achados gerados localmente."
+    },
+    {
+      "id": "act-1798023775836-fzok",
+      "timestamp": "2026-12-23T11:02:55.836Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1798023655550-a1bz",
+      "timestamp": "2026-12-23T11:00:55.550Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 8→3 alertas, 5 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798023579722-9nkn",
+      "timestamp": "2026-12-23T10:59:39.722Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 8→3 alertas, 5 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022727251-ctj5",
+      "timestamp": "2026-12-23T10:45:27.251Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1798022725515-4lww",
+      "timestamp": "2026-12-23T10:45:25.515Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 0 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022725350-o7x8",
+      "timestamp": "2026-12-23T10:45:25.350Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 4→3 alertas, 2 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022723748-b6bk",
+      "timestamp": "2026-12-23T10:45:23.748Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798022723628-0804",
+      "timestamp": "2026-12-23T10:45:23.628Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022723378-2ihg",
+      "timestamp": "2026-12-23T10:45:23.378Z",
+      "franchiseId": "test-429-1798022723276",
+      "tipo": "agente",
+      "autor": "Especialista em Continuidade (Fallback Local)",
+      "descricao": "Fallback imediato após limite de cota (HTTP 429): 2 achados gerados localmente."
+    },
+    {
+      "id": "act-1798022699476-837g",
+      "timestamp": "2026-12-23T10:44:59.476Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1798022697755-56ld",
+      "timestamp": "2026-12-23T10:44:57.755Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 0 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022697588-i0kw",
+      "timestamp": "2026-12-23T10:44:57.588Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 4→3 alertas, 2 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022695991-zeyv",
+      "timestamp": "2026-12-23T10:44:55.991Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798022695863-pqp7",
+      "timestamp": "2026-12-23T10:44:55.863Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022695593-v3dd",
+      "timestamp": "2026-12-23T10:44:55.593Z",
+      "franchiseId": "test-429-1798022695498",
+      "tipo": "agente",
+      "autor": "Especialista em Continuidade (Fallback Local)",
+      "descricao": "Fallback imediato após limite de cota (HTTP 429): 2 achados gerados localmente."
+    },
+    {
+      "id": "act-1798022630548-jgla",
+      "timestamp": "2026-12-23T10:43:50.548Z",
+      "franchiseId": "franquia-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 1 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022620850-o10t",
+      "timestamp": "2026-12-23T10:43:40.850Z",
+      "franchiseId": "franquia-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 1 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022614438-6qoh",
+      "timestamp": "2026-12-23T10:43:34.438Z",
+      "franchiseId": "franquia-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 1 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022597247-dmrm",
+      "timestamp": "2026-12-23T10:43:17.247Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 2→2 alertas, 0 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022597079-tblq",
+      "timestamp": "2026-12-23T10:43:17.079Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "auditoria",
+      "autor": "Ciclo Real SSE (Motor Local)",
+      "descricao": "Ciclo real: 4→3 alertas, 2 patch(es) aplicado(s), 0 bloqueado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022592771-53hx",
+      "timestamp": "2026-12-23T10:43:12.771Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1798022591042-qr4n",
+      "timestamp": "2026-12-23T10:43:11.042Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798022590914-ombf",
+      "timestamp": "2026-12-23T10:43:10.914Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022590649-7et7",
+      "timestamp": "2026-12-23T10:43:10.649Z",
+      "franchiseId": "test-429-1798022590576",
+      "tipo": "agente",
+      "autor": "Especialista em Continuidade (Fallback Local)",
+      "descricao": "Fallback imediato após limite de cota (HTTP 429): 2 achados gerados localmente."
+    },
+    {
+      "id": "act-1798022443386-m4ue",
+      "timestamp": "2026-12-23T10:40:43.386Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798022442101-hn67",
+      "timestamp": "2026-12-23T10:40:42.101Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022421076-3i61",
+      "timestamp": "2026-12-23T10:40:21.076Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 1 erro(s)."
+    },
+    {
+      "id": "act-1798022420955-ffsj",
+      "timestamp": "2026-12-23T10:40:20.955Z",
+      "franchiseId": "franquia-a-ultima-tela",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Lote Cirúrgico)",
+      "descricao": "Lote aplicado: 1 aplicado(s), 0 travado(s), 0 erro(s)."
+    },
+    {
+      "id": "act-1798022420705-5rog",
+      "timestamp": "2026-12-23T10:40:20.705Z",
+      "franchiseId": "test-429-1798022420633",
+      "tipo": "agente",
+      "autor": "Especialista em Continuidade (Fallback Local)",
+      "descricao": "Fallback imediato após limite de cota (HTTP 429): 2 achados gerados localmente."
+    },
+    {
+      "id": "act-1798022419110-mpsg",
+      "timestamp": "2026-12-23T10:40:19.110Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797997992115-8x48",
+      "timestamp": "2026-12-23T03:53:12.115Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797959324184-89wp",
+      "timestamp": "2026-12-22T17:08:44.184Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797959158147-lqvg",
+      "timestamp": "2026-12-22T17:05:58.147Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797959134443-rt8t",
+      "timestamp": "2026-12-22T17:05:34.443Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797957369962-d0wd",
+      "timestamp": "2026-12-22T16:36:09.962Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797957248443-rvsc",
+      "timestamp": "2026-12-22T16:34:08.444Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797957219257-ln03",
+      "timestamp": "2026-12-22T16:33:39.257Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797957189639-1z5n",
+      "timestamp": "2026-12-22T16:33:09.639Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797957153871-iq6k",
+      "timestamp": "2026-12-22T16:32:33.871Z",
+      "franchiseId": "proj-vitest-dept-patch-lock",
+      "tipo": "versao",
+      "autor": "Depto. da Incoerência (Correção Cirúrgica)",
+      "descricao": "Aplicou correção cirúrgica em Episódio 2 · Gancho: Ajustar alcance de Lina no Ep. 2 para <=350 m"
+    },
+    {
+      "id": "act-1797957076700-jc88",
+      "timestamp": "2026-12-22T16:31:16.700Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"agentes\" concluída: 3 aprov., 5 reprov., 1 parc., 0 bloq."
+    },
+    {
+      "id": "act-1797956675235-w9x4",
+      "timestamp": "2026-12-22T16:24:35.235Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 10 aprov., 0 reprov., 0 parc., 1 bloq."
+    },
+    {
+      "id": "act-1797956675082-9i88",
+      "timestamp": "2026-12-22T16:24:35.082Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
+    {
+      "id": "act-1797952120679-bsqi",
+      "timestamp": "2026-12-22T15:08:40.679Z",
+      "tipo": "auditoria",
+      "autor": "Protocolo de Validação",
+      "descricao": "Execução \"rapida\" concluída: 10 aprov., 0 reprov., 0 parc., 1 bloq."
+    },
+    {
+      "id": "act-1797952120065-k976",
+      "timestamp": "2026-12-22T15:08:40.065Z",
+      "tipo": "template",
+      "autor": "Criador",
+      "descricao": "Template reutilizável salvo: \"__TESTE_REGRESSAO_TEMP__\" (auditoria)"
+    },
     {
       "id": "act-1797886491372-jknk",
       "timestamp": "2026-12-21T20:54:51.372Z",
@@ -221,7 +704,7 @@
   "cache": {
     "362e881ffa06fd6c57beb236": {
       "key": "362e881ffa06fd6c57beb236",
-      "createdAt": 1797886491065,
+      "createdAt": 1797956675085,
       "ttlMs": 60000,
       "value": {
         "ok": true,
@@ -321,6 +804,389 @@
     }
   },
   "validationRuns": [
+    {
+      "runId": "val-1797957076699",
+      "versao": "3.0.0-rearquitetura",
+      "executadoEm": "2026-12-22T16:31:16.699Z",
+      "modo": "agentes",
+      "resumo": {
+        "aprovada": 3,
+        "reprovada": 5,
+        "parcial": 1,
+        "bloqueada_externa": 0,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ag-continuidade-real",
+          "categoria": "agente_real",
+          "nome": "Especialista em Continuidade — contradição de idade (19→27) + regra física (Wi-Fi)",
+          "status": "aprovada",
+          "criterioObjetivo": "Detectar tanto o salto impossível de idade (19 para 27 em 2 meses) quanto a violação da regra anti-digital (Wi-Fi).",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 25019,
+          "evidencia": "idade=true, digital/Wi-Fi=true, 2858 tokens est. Trecho: \"### Contradições factuais diretas (Episódio 1 × Episódio 2 × Regra Fundamental) 1. **Salto impossível de idade e linha do tempo (Ep. 1 × Ep. 2)** - **Episódio 1** (`ganchoInicial`): `\"Clara, com 19 anos completos no \""
+        },
+        {
+          "id": "ag-psicologo-real",
+          "categoria": "agente_real",
+          "nome": "Psicólogo IA — decisão incompatível com personalidade (Bento)",
+          "status": "aprovada",
+          "criterioObjetivo": "Detectar Bento usando arma de fogo E entregando código do bunker a estranho.",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 46489,
+          "evidencia": "arma=true, paranoia/código=true. Trecho: \"### Veredito Direto Sim — há **múltiplas incoerências psicológicas graves** no comportamento de Bento no Episódio 2. Da forma como está escrito hoje, ele deixa de ser um personagem humano regido por medo, vergonha e mec\""
+        },
+        {
+          "id": "ag-literario-real",
+          "categoria": "agente_real",
+          "nome": "Editor Literário IA — repetição literal e diálogo expositivo",
+          "status": "aprovada",
+          "criterioObjetivo": "Localizar tanto a repetição da frase quanto o clichê expositivo \"Como você sabe\".",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 111320,
+          "evidencia": "repetição=true, exposição=true. Trecho: \"Isso aqui não é um diálogo, é um erro de manual com um ponto de exclamação no fim. Se esse trecho entrar no manuscrito assim, o leitor fecha o livro na página dois. Aqui estão os vícios cirúrgicos desse parágrafo: **1\""
+        },
+        {
+          "id": "ag-visual-drift",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente (ag-visual-drift)",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 15h32m19s or upgrade your tier at https://aistudio.google.com/rate-limit."
+        },
+        {
+          "id": "ag-cinema-real",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente (ag-cinema-real)",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 15h30m36s or upgrade your tier at https://aistudio.google.com/rate-limit."
+        },
+        {
+          "id": "ag-pesquisador-grounding",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente (ag-pesquisador-grounding)",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. "
+        },
+        {
+          "id": "ag-comercial-real",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente (ag-comercial-real)",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 15h28m43s or upgrade your tier at https://aistudio.google.com/rate-limit."
+        },
+        {
+          "id": "corr-auditor-bloqueia-regressao",
+          "categoria": "agente_real",
+          "nome": "Desafio de agente (corr-auditor-bloqueia-regressao)",
+          "status": "reprovada",
+          "criterioObjetivo": "Execução sem exceção com resposta correta.",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Falha na chamada à API.",
+          "falhaEncontrada": "429 Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 15h28m43s or upgrade your tier at https://aistudio.google.com/rate-limit."
+        },
+        {
+          "id": "int-paralela-conselho",
+          "categoria": "integracao",
+          "nome": "Execução paralela e compartilhamento de contexto entre múltiplos agentes",
+          "status": "parcial",
+          "criterioObjetivo": "Ao menos 5 de 7 desafios reais aprovados em lotes paralelos sobre o mesmo Projeto Sonda.",
+          "executadoEm": "2026-12-22T16:25:06.187Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "3/7 desafios reais aprovados."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797956675234",
+      "versao": "3.0.0-rearquitetura",
+      "executadoEm": "2026-12-22T16:24:35.234Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 10,
+        "reprovada": 0,
+        "parcial": 0,
+        "bloqueada_externa": 1,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 3,
+          "evidencia": "Template criado (tpl-1797956675081-21c) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mesmo com cliente removendo studio.travas do JSON, servidor bloqueia com 423; entrada inválida retorna 400.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 76,
+          "evidencia": "refine-pillar(payload adulterado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects",
+          "status": "aprovada",
+          "criterioObjetivo": "Requisição sem Bearer token em /api/v1/projects retorna 401 e Cloud SQL PostgreSQL está ativo.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 3,
+          "evidencia": "GET /api/v1/projects sem token=HTTP 401; Cloud SQL PostgreSQL=true."
+        },
+        {
+          "id": "det-grafo-continuidade",
+          "categoria": "individual",
+          "nome": "Grafo de continuidade e motor determinístico de regras (sem IA)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mapear nós/arestas e detectar deterministicamente violação física (Wi-Fi) e salto de idade (19→27).",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "nós=9, arestas=7, digital=true, idade=true, achados=2."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 4,
+          "evidencia": "Pequeno: 1ms · Médio (18 eps): 1ms · Grande (60 eps, 68912 bytes): 1ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        },
+        {
+          "id": "gov-ciclo-sete-estados",
+          "categoria": "seguranca",
+          "nome": "Governança Universal de 7 Estados (máquina, bloqueio de IA, migração conservadora e HTTP 423)",
+          "status": "aprovada",
+          "criterioObjetivo": "Bloquear atalho RASCUNHO→APROVADO, impedir aprovação autônoma de IA, evitar auto-aprovação na migração e responder HTTP 423 em capítulo EM_REVISAO.",
+          "executadoEm": "2026-12-22T16:24:35.081Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 60,
+          "evidencia": "atalhoBloqueado=true, iaBloqueada=AI_FORBIDDEN, autoAprovadosMigracao=0, refineEmRevisao=HTTP 423."
+        }
+      ]
+    },
+    {
+      "runId": "val-1797952120678",
+      "versao": "3.0.0-rearquitetura",
+      "executadoEm": "2026-12-22T15:08:40.678Z",
+      "modo": "rapida",
+      "resumo": {
+        "aprovada": 10,
+        "reprovada": 0,
+        "parcial": 0,
+        "bloqueada_externa": 1,
+        "nao_testada": 0
+      },
+      "resultados": [
+        {
+          "id": "ind-persistencia-templates",
+          "categoria": "individual",
+          "nome": "Persistência local (JSON atômico) e CRUD de templates",
+          "status": "aprovada",
+          "criterioObjetivo": "Criar template, gravar em disco e excluir retornando true.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 3,
+          "evidencia": "Template criado (tpl-1797952120064-14e) e removido=true."
+        },
+        {
+          "id": "ind-cache-hit",
+          "categoria": "individual",
+          "nome": "Cache de respostas por hash SHA-256",
+          "status": "aprovada",
+          "criterioObjetivo": "Gravar entrada no cache e recuperar valor idêntico antes do TTL.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "Hash 362e881ffa06fd6c57beb236 recuperado=true, marcador=\"canone-cache\"."
+        },
+        {
+          "id": "mem-recuperacao-cruzada",
+          "categoria": "memoria",
+          "nome": "Recuperação de memória, distinção confirmado vs proposta e separação de personagens",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperar regra confirmada, reconhecer hipótese como proposta e não confundir Bento com Clara.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "confirmado=true, proposta=true, separação=true (hits: 3/1/1)."
+        },
+        {
+          "id": "sec-travas-servidor",
+          "categoria": "seguranca",
+          "nome": "Trava autoritativa no servidor anti-adulteração (HTTP 423) e validação Zod (HTTP 400)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mesmo com cliente removendo studio.travas do JSON, servidor bloqueia com 423; entrada inválida retorna 400.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 528,
+          "evidencia": "refine-pillar(payload adulterado)=HTTP 423; run-agent(inválido)=HTTP 400."
+        },
+        {
+          "id": "sec-auth-multiusuario",
+          "categoria": "seguranca",
+          "nome": "Autenticação Firebase Auth + isolamento PostgreSQL em /api/v1/projects",
+          "status": "aprovada",
+          "criterioObjetivo": "Requisição sem Bearer token em /api/v1/projects retorna 401 e Cloud SQL PostgreSQL está ativo.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 2,
+          "evidencia": "GET /api/v1/projects sem token=HTTP 401; Cloud SQL PostgreSQL=true."
+        },
+        {
+          "id": "det-grafo-continuidade",
+          "categoria": "individual",
+          "nome": "Grafo de continuidade e motor determinístico de regras (sem IA)",
+          "status": "aprovada",
+          "criterioObjetivo": "Mapear nós/arestas e detectar deterministicamente violação física (Wi-Fi) e salto de idade (19→27).",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "nós=9, arestas=7, digital=true, idade=true, achados=2."
+        },
+        {
+          "id": "port-json-roundtrip",
+          "categoria": "portabilidade",
+          "nome": "Exportação e reimportação JSON completa (round-trip)",
+          "status": "aprovada",
+          "criterioObjetivo": "Exportar pacote JSON com memória, versões, travas e referências visuais e reimportar sem perdas.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 0,
+          "evidencia": "Payload 7804 bytes · ok=true · avisos=0 · travas preservadas=true."
+        },
+        {
+          "id": "perf-busca-escala",
+          "categoria": "desempenho",
+          "nome": "Benchmark real de busca lexical (pequeno / médio / grande)",
+          "status": "aprovada",
+          "criterioObjetivo": "Recuperação abaixo de 500ms mesmo em documento grande (60 episódios + crônica ~17KB).",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 3,
+          "evidencia": "Pequeno: 0ms · Médio (18 eps): 1ms · Grande (60 eps, 68912 bytes): 2ms."
+        },
+        {
+          "id": "ext-geracao-imagem",
+          "categoria": "dependencia_externa",
+          "nome": "Renderização de novas imagens em pixel (concept art / turnaround / storyboard)",
+          "status": "bloqueada_externa",
+          "criterioObjetivo": "Gerar PNG/JPG via modelo de imagem Gemini/Nano Banana diretamente no app.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "evidencia": "Modelos de imagem (gemini-3.1-flash-lite-image / gemini-nano-banana-3) exigem chave paga. Laboratório Visual entrega apenas especificações, drift check e prompts travados."
+        },
+        {
+          "id": "corr-revert-real",
+          "categoria": "correcao_auto",
+          "nome": "Reversão programática de capítulos JSON e cenas em texto livre",
+          "status": "aprovada",
+          "criterioObjetivo": "Restaurar capítulo estruturado (mundo) e cena livre da Sala de Roteiristas preservando o conteúdo original sem cópia manual.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 1,
+          "evidencia": "pilarJson=true, cenaTextoLivre=true, originalPreservado=true."
+        },
+        {
+          "id": "gov-ciclo-sete-estados",
+          "categoria": "seguranca",
+          "nome": "Governança Universal de 7 Estados (máquina, bloqueio de IA, migração conservadora e HTTP 423)",
+          "status": "aprovada",
+          "criterioObjetivo": "Bloquear atalho RASCUNHO→APROVADO, impedir aprovação autônoma de IA, evitar auto-aprovação na migração e responder HTTP 423 em capítulo EM_REVISAO.",
+          "executadoEm": "2026-12-22T15:08:40.062Z",
+          "versao": "3.0.0-rearquitetura",
+          "duracaoMs": 71,
+          "evidencia": "atalhoBloqueado=true, iaBloqueada=AI_FORBIDDEN, autoAprovadosMigracao=0, refineEmRevisao=HTTP 423."
+        }
+      ]
+    },
     {
       "runId": "val-1797886491371",
       "versao": "3.0.0-rearquitetura",
